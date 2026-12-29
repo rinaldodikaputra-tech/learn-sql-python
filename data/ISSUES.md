@@ -15,7 +15,7 @@ This file is written by `scripts/build-data.mjs`. To change it, edit `src/data/i
 | M08 | fx_rates | No exchange rates at weekends | Joining on the exact date drops weekend deposits. | Use the latest rate on or before the date. |
 | M09 | fx_rates | One USD rate was published wrong, then corrected | A join on 15 June duplicates rows, and one copy is ten times too small. | Keep the latest published_at per day and currency. |
 | M10 | instruments | The ticker KOPI appears twice | Joining on ticker duplicates rows. | Join on instrument_id. |
-| M11 | push_sends | The etf_week campaign was sent twice to some users | The open rate per user is wrong if you count sends. | Count distinct users. |
+| M11 | push_sends | The payday_may campaign was sent twice to some users | The open rate per user is wrong if you count sends. | Count distinct users. |
 | M12 | experiment_assignments | A few users are in both the control and treatment groups | They count in both results and blur the comparison. | Find them, report them and leave them out. |
 | M13 | kyc | Users can have several KYC submissions | Joining users to kyc makes extra rows. | Pick one submission per user first, such as the first approved one. |
 | M14 | deposits | Amounts are in two currencies | Adding 500 USD to 500,000 IDR gives a meaningless total. | Convert with fx_rates, or filter to one currency. |
@@ -85,7 +85,7 @@ SELECT count(*) FROM (SELECT ticker FROM instruments GROUP BY ticker HAVING coun
 **M11**
 
 ```sql
-SELECT count(*) FROM (SELECT campaign_id, user_id FROM push_sends GROUP BY ALL HAVING count(*) > 1)
+SELECT count(*) FROM (SELECT user_id FROM push_sends WHERE campaign_id = (SELECT campaign_id FROM push_campaigns WHERE name = 'payday_may') GROUP BY user_id HAVING count(*) > 1)
 ```
 
 **M12**

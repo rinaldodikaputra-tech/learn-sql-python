@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { checkSql } from '../src/checker/sql.ts';
+import { checkChoice } from '../src/checker/choice.ts';
 import { guardSql } from '../src/checker/statement.ts';
 import { explainPyError, explainSqlError } from '../src/checker/explain.ts';
 
@@ -64,5 +65,21 @@ describe('plain error messages', () => {
   });
   test('python', () => {
     expect(explainPyError({ type: 'TypeError', message: "unsupported operand type(s) for +: 'int' and 'str'", line: 2 }).help).toMatch(/text and a number/);
+  });
+});
+
+describe('tick-the-right-ones questions', () => {
+  test('needs exactly the right options, in any order', () => {
+    expect(checkChoice('2,0', '0,2').pass).toBe(true);
+    expect(checkChoice('0', '0,2').message).toMatch(/1 is missing/);
+    expect(checkChoice('0,1,2', '0,2').message).toMatch(/1 should not be ticked/);
+    expect(checkChoice('', '0,2').pass).toBe(false);
+  });
+});
+describe('dates in results', () => {
+  test('a day equals the same day at midnight, but not another time', () => {
+    const want = t(['month'], ['2026-03-01']);
+    expect(checkSql(t(['month'], ['2026-03-01 00:00:00']), want).pass).toBe(true);
+    expect(checkSql(t(['month'], ['2026-03-01 07:00:00']), want).pass).toBe(false);
   });
 });

@@ -20,9 +20,9 @@ So a deposit made at 01:29 on 5 November in Jakarta is stored as 18:29 on **4 No
       ['UTC', 'The shared world clock. Jakarta time is UTC + 7 hours, all year.'],
     ] },
     { type: 'visual', spec: { kind: 'filter', title: 'Which day does this deposit belong to?', table: 'deposits',
-      rowsSql: 'SELECT deposit_id, created_at AS created_utc, created_at + INTERVAL 7 HOUR AS jakarta_time FROM deposits WHERE deposit_id IN (1926, 1928, 1930, 1933, 1940, 1941) ORDER BY deposit_id',
-      conditions: [{ label: '5 Nov in UTC', sql: "CAST(created_utc AS DATE) = DATE '2026-11-05'" }, { label: '5 Nov in Jakarta', sql: "CAST(jakarta_time AS DATE) = DATE '2026-11-05'" }],
-      keepSql: "CAST(jakarta_time AS DATE) = DATE '2026-11-05'", keepLabel: "in the bank's total?" } },
+      rowsSql: "SELECT deposit_id, strftime(created_at, '%-d Nov %H:%M') AS utc, strftime(created_at + INTERVAL 7 HOUR, '%-d Nov %H:%M') AS jakarta FROM deposits WHERE deposit_id IN (1926, 1928, 1930, 1933, 1940, 1941) ORDER BY deposit_id",
+      conditions: [{ label: '5 Nov in UTC', sql: "utc LIKE '5 Nov%'" }, { label: '5 Nov in Jakarta', sql: "jakarta LIKE '5 Nov%'" }],
+      keepSql: "jakarta LIKE '5 Nov%'", keepLabel: "in the bank's total?" } },
     { type: 'example', title: 'Deposits per day in Jakarta', lang: 'sql',
       code: `SELECT CAST(created_at + INTERVAL 7 HOUR AS DATE) AS day,
   COUNT(*) AS deposits
