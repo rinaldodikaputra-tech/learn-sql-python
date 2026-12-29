@@ -9,6 +9,8 @@ export const pyStatus = new StatusSource();
 let boot: Promise<void> | null = null;
 let worker: Worker | null = null;
 let nextId = 1;
+/** Big packages already opened. The first import is slow, so it does not count towards the time limit. */
+const opened = new Set<string>();
 const waiting = new Map<number, { resolve: (v: any) => void; reject: (e: Error) => void }>();
 
 function send(msg: Record<string, unknown>): Promise<any> {
@@ -39,7 +41,7 @@ export function startPython() {
 }
 export function stopPython() {
   worker?.terminate();
-  worker = null; boot = null;
+  worker = null; boot = null; opened.clear();
   for (const w of waiting.values()) w.reject(new StoppedError('Stopped.'));
   waiting.clear();
 }
@@ -48,6 +50,12 @@ let queue: Promise<unknown> = Promise.resolve();
 export function runPython(code: string, tests = '', timeout = PY_TIME_LIMIT): Promise<PyResult> {
   const job = async () => {
     await startPython();
+    for (const name of ['pandas', 'matplotlib.pyplot']) {
+      if (!code.includes(name.split('.')[0]) || opened.has(name)) continue;
+      pyStatus.set('loading');
+      await send({ type: 'run', code: `import ${name}` });
+      opened.add(name);
+    }
     pyStatus.set('running');
     let timer = 0;
     const stop = new Promise<never>((_, reject) => {

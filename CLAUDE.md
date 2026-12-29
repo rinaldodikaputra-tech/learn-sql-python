@@ -58,6 +58,7 @@ Calm, readable for an hour, light and dark. No 3D, avatars, sound, points, badge
 
 ## Commands
 - `npm install`, then `npm run build` (app), `npm run data` (practice data), `npm run engines` (SQL and Python engines)
+- `npm run extras` downloads pandas, charts, Excel and timezone support before `npm run engines`. Only needed when versions change.
 - `npm test` (logic) and `npm run test:browser` (lessons, main journey, runaway code). Run both before every commit.
 
 ## How to work

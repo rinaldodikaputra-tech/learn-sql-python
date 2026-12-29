@@ -1,6 +1,6 @@
 // Runs the browser tests side by side.
 import { spawn } from 'node:child_process';
-const jobs = [['lessons'], ['journey'], ['safety', 'sql'], ['safety', 'python']];
+const jobs = [['lessons'], ['journey'], ['packages'], ['safety', 'sql'], ['safety', 'python']];
 const codes = await Promise.all(jobs.map(([name, ...args]) => new Promise((done) => {
   let out = '';
   const p = spawn(process.execPath, [`tests/browser/${name}.mjs`, ...args]);
