@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { lessons, skillReport } from '../lessons.ts';
+import { exercisesOf, lessons, PASS_MARK, skillReport } from '../lessons.ts';
 import { buildPlan, formatDate, localToday } from '../schedule/schedule.ts';
 import { exportBackup, parseProgress, sessionsDone, setState, useProgress, type Progress } from '../store.ts';
 
@@ -17,8 +17,11 @@ export function ProgressScreen() {
       <div><span className="quiet">First plan</span><strong>{formatDate(plan.originalFinish, true)}</strong></div>
     </section>
     <h2>Worth another look</h2>
-    {weak.length ? <ul className="weak">{weak.map((k) => { const l = [...lessons.values()].find((x) => x.practice.some((e) => e.skill === k.id)); return <li key={k.id}>{l ? <a href={`#/session/${l.id}`}>{k.name}</a> : k.name}</li>; })}</ul>
+    {weak.length ? <ul className="weak">{weak.map((k) => { const l = [...lessons.values()].find((x) => exercisesOf(x).some((e) => e.skill === k.id)); return <li key={k.id}>{l ? <a href={`#/session/${l.id}`}>{k.name}</a> : k.name}</li>; })}</ul>
       : <p className="quiet">{started ? 'Nothing right now. Weak topics appear here and come back in your warm-ups.' : 'Weak topics appear here once you have answered some questions.'}</p>}
+    {Object.keys(s.tests).some((k) => s.tests[Number(k)].results) && <><h2>Tests</h2><table className="skills"><tbody>
+      {Object.entries(s.tests).filter(([, t]) => t.results).map(([k, t]) => <tr key={k}><td><a href={`#/session/${k}`}>{lessons.get(Number(k))?.title ?? `Session ${k}`}</a></td><td>{Math.round((t.score ?? 0) * 100)}%, {(t.score ?? 0) >= PASS_MARK ? 'passed' : 'extra practice added'}</td></tr>)}
+    </tbody></table></>}
     <h2>Skill by skill</h2>
     <table className="skills"><thead><tr><th>Skill</th><th>How it is going</th><th className="num">Answers so far</th></tr></thead><tbody>
       {skills.map((k) => <tr key={k.id}><td>{k.name}</td><td><span className="bar" aria-hidden="true"><span style={{ width: `${Math.round((k.score ?? 0) * 100)}%` }} /></span>{k.label}</td><td className="num">{k.answered || ''}</td></tr>)}

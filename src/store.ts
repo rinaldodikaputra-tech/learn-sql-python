@@ -4,6 +4,8 @@ import { DEFAULT_SKIP, DEFAULT_START, localToday, UNITS, type UnitId } from './s
 
 export interface ExerciseState { draft?: string; attempts: number; lastTried?: string; hints: number; solved: boolean; revealed: boolean }
 export interface SessionState { step: number; item: number; startedAt: string; completedAt?: string; secondsLeft: number; warmup?: string[]; explain?: string }
+/** One timed test. Results appear when it is handed in. */
+export interface TestState { answers: Record<string, string>; item: number; secondsLeft: number; started: boolean; results?: Record<string, boolean>; score?: number }
 export interface Note { id: string; session: number | null; title: string; text: string; updatedAt: string }
 export interface Progress {
   app: 'kancil-coach'; version: 1;
@@ -12,6 +14,9 @@ export interface Progress {
   sessions: Record<number, SessionState>;
   exercises: Record<string, ExerciseState>;
   recall: Record<string, { right: number; wrong: number; lastWrong: boolean }>;
+  tests: Record<number, TestState>;
+  /** Skill -> how many extra questions are still owed after a failed test. */
+  targets: Record<string, number>;
   notes: Note[];
   playground: { sql: string; python: string };
   /** Number of finished sessions when the last backup was made. */
@@ -23,7 +28,7 @@ const KEY = 'kancil-coach';
 export const fresh = (): Progress => ({
   app: 'kancil-coach', version: 1,
   settings: { start: DEFAULT_START, skip: [...DEFAULT_SKIP], theme: 'system' },
-  done: {}, sessions: {}, exercises: {}, recall: {}, notes: [],
+  done: {}, sessions: {}, exercises: {}, recall: {}, tests: {}, targets: {}, notes: [],
   playground: { sql: 'SELECT *\nFROM users\nLIMIT 10', python: 'print("Hello")' }, backedUpAt: 0,
 });
 
@@ -39,7 +44,8 @@ export function parseProgress(text: string): Progress | null {
     if (!isDate(s.start) || !Array.isArray(s.skip) || !s.skip.every(isDate)) return null;
     if (!Object.entries(p.done as object).every(([k, v]) => UNITS.includes(k as UnitId) && isDate(v))) return null;
     if (!p.notes.every((n: unknown) => isObj(n) && typeof n.id === 'string' && typeof n.text === 'string' && typeof n.title === 'string')) return null;
-    return { ...fresh(), ...p } as Progress;
+    if (![p.tests ?? {}, p.targets ?? {}].every(isObj)) return null;
+    return { ...fresh(), ...p } as Progress; // older files have no tests or targets yet
   } catch { return null; }
 }
 
@@ -73,6 +79,10 @@ export const updateSession = (n: number, f: (e: SessionState) => Partial<Session
     const cur = sessionState(s, n);
     return { sessions: { ...s.sessions, [n]: { ...cur, startedAt: cur.startedAt || new Date().toISOString(), ...f(cur) } } };
   });
+export const testState = (s: Progress, n: number): TestState => s.tests[n] ?? { answers: {}, item: 0, secondsLeft: 35 * 60, started: false };
+export const updateTest = (n: number, f: (t: TestState) => Partial<TestState>) => update((s) => ({ tests: { ...s.tests, [n]: { ...testState(s, n), ...f(testState(s, n)) } } }));
+/** A solved extra question pays back one of those owed for its skill. */
+export const payTarget = (skill: string) => update((s) => ({ targets: { ...s.targets, [skill]: Math.max(0, (s.targets[skill] ?? 0) - 1) } }));
 export const markDone = (id: UnitId) => update((s) => ({ done: { ...s.done, [id]: s.done[id] ?? localToday() } }));
 export const sessionsDone = (s: Progress) => Object.keys(s.done).filter((k) => k[0] === 's').length;
 export const backupDue = (s: Progress) => sessionsDone(s) - s.backedUpAt >= 5;

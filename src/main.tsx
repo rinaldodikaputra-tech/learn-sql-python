@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './styles.css';
 import { sqlStatus, startSql } from './engines/sql.ts';
 import { loadLessons } from './lessons.ts';
+import { CatchupScreen } from './screens/Catchup.tsx';
 import { CurriculumScreen } from './screens/Curriculum.tsx';
 import { NotesScreen } from './screens/Notes.tsx';
 import { PlaygroundScreen } from './screens/Playground.tsx';
@@ -30,7 +31,7 @@ function App() {
     </header>
     {saveFailed && <div className="panel bad strip">This browser is not letting the app save. Export a backup from the Progress screen before you close it.</div>}
     {sql === 'failed' && <div className="panel bad strip">The SQL engine could not start. Check that the whole folder was unzipped, then refresh. The app needs a recent Chrome or Edge.</div>}
-    {screen === 'session' ? <SessionScreen id={Number(arg)} /> : screen === 'curriculum' ? <CurriculumScreen /> : screen === 'playground' ? <PlaygroundScreen />
+    {screen === 'session' ? <SessionScreen id={Number(arg)} /> : screen === 'catchup' ? <CatchupScreen key={arg} n={Number(arg)} /> : screen === 'curriculum' ? <CurriculumScreen /> : screen === 'playground' ? <PlaygroundScreen />
       : screen === 'progress' ? <ProgressScreen /> : screen === 'notes' ? <NotesScreen /> : <TodayScreen />}
   </>;
 }
@@ -44,7 +45,8 @@ loadLessons().then(() => {
 
 // Lets the automated tests run every lesson answer through the same code the screens use.
 import { checkAnswer } from './run.ts';
-import { lessons, lessonErrors, curriculum } from './lessons.ts';
+import { lessons, lessonErrors, curriculum, exercisesOf } from './lessons.ts';
+import { visualQueries } from './visuals/Visual.tsx';
 import { runSql } from './engines/sql.ts';
 import { ISSUES } from './data/issues.ts';
-Object.assign(window, { __tests: { checkAnswer, runSql, lessons, lessonErrors, curriculum: () => curriculum, ISSUES } });
+Object.assign(window, { __tests: { checkAnswer, runSql, lessons, lessonErrors, curriculum: () => curriculum, exercisesOf, visualQueries, ISSUES } });

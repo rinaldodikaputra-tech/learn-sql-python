@@ -1,4 +1,5 @@
 // Runs learner code and checks answers. Used by the screens and by the automated lesson tests.
+import { checkChoice } from './checker/choice.ts';
 import { checkSql } from './checker/sql.ts';
 import { explainPyError, explainSqlError } from './checker/explain.ts';
 import { guardSql } from './checker/statement.ts';
@@ -27,6 +28,10 @@ export async function runCode(lang: Lang, code: string, tests = ''): Promise<Run
 
 export interface Verdict { out: RunOutput; pass: boolean; feedback?: Feedback }
 export async function checkAnswer(ch: Challenge, code: string): Promise<Verdict> {
+  if (ch.lang === 'choose') {
+    const result = checkChoice(code, ch.solution);
+    return { out: { kind: 'choose' }, pass: result.pass, feedback: result.pass ? undefined : { kind: 'choose', message: result.message } };
+  }
   const lang = ch.lang ?? 'sql';
   const out = await runCode(lang, code, ch.tests);
   if (out.kind === 'sql') {

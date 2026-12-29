@@ -41,6 +41,6 @@ function Catchup({ id }: { id: UnitId }) {
   return <>
     <h1>Catch-up day</h1>
     <p className="lead">Use this hour for anything unfinished or shaky. If you are on track, take the day off.</p>
-    <div className="row start"><a className="btn primary big" href="#/progress">See my weak topics</a><button className="btn big" onClick={() => markDone(id)}>Mark this day as done</button></div>
+    <div className="row start"><a className="btn primary big" href={`#/catchup/${id.slice(1)}`}>Open catch-up day</a><button className="btn big" onClick={() => markDone(id)}>Take the day off</button></div>
   </>;
 }

@@ -15,14 +15,16 @@ export interface CheckResult {
 
 const EMPTY = { missing: [], extra: [], different: [] };
 
+/** A day and the same day at midnight are the same answer. */
+const day = (v: Value): Value => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2} 00:00:00$/.test(v) ? v.slice(0, 10) : v);
 export function sameValue(a: Value, b: Value): boolean {
-  if (a === b) return true;
+  if (a === b || day(a) === day(b)) return true;
   if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) <= Math.max(0.005, Math.abs(b) * 1e-6);
   return false;
 }
 const sameRow = (a: Value[], b: Value[]) => a.length === b.length && a.every((v, i) => sameValue(v, b[i]));
 // Rough key for speed. Rows whose numbers fall on a rounding edge are matched one by one afterwards.
-const rowKey = (row: Value[]) => row.map((v) => (typeof v === 'number' ? 'n' + (Math.abs(v) < 1e6 ? v.toFixed(1) : v.toPrecision(5)) : typeof v + String(v))).join('\u0001');
+const rowKey = (row: Value[]) => row.map((v) => (typeof v === 'number' ? 'n' + (Math.abs(v) < 1e6 ? v.toFixed(1) : v.toPrecision(5)) : typeof v + String(day(v)))).join('\u0001');
 const plural = (n: number, w: string) => `${n.toLocaleString('en-US')} ${w}${n === 1 ? '' : 's'}`;
 const lower = (xs: string[]) => xs.map((x) => x.toLowerCase());
 

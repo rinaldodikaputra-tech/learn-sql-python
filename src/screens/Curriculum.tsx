@@ -19,7 +19,7 @@ export function CurriculumScreen() {
         const rows = [<li key={x.id}>{open ? <a href={`#/session/${x.id}`}>{body}</a> : <div>{body}</div>}</li>];
         if (x.id % 10 === 0) {
           const c = plan.units.find((p) => p.id === `c${x.id / 10}`)!;
-          rows.push(<li key={'c' + x.id} className="catchup"><div><span className="n" /><span className="t"><strong>Catch-up day</strong><span className="quiet">Unfinished or weak topics, or a day off</span></span><span className={`status ${c.done ? 'ok' : ''}`}>{c.done ? 'Finished' : ''}</span><span className="date">{formatDate(c.date)}</span></div></li>);
+          rows.push(<li key={'c' + x.id} className="catchup"><a href={`#/catchup/${x.id / 10}`}><span className="n" /><span className="t"><strong>Catch-up day</strong><span className="quiet">Unfinished or weak topics, or a day off</span></span><span className={`status ${c.done ? 'ok' : ''}`}>{c.done ? 'Finished' : ''}</span><span className="date">{formatDate(c.date)}</span></a></li>);
         }
         return rows;
       })}</ol></section>)}

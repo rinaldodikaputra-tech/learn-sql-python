@@ -113,3 +113,15 @@ textarea { width: 100%; display: block; margin-bottom: 12px; line-height: 1.6; }
 
 @media (max-width: 980px) { .split, .split.play, .split.notes { grid-template-columns: minmax(0, 1fr); } .sticky { position: static; max-height: none; } .sessions li > * { grid-template-columns: 26px 1fr auto; } .sessions .date { grid-column: 2; text-align: left; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Phase 2: moving visuals, choices, tests */
+:root { --g0: #d9ebee; --g1: #f5e6cc; --g2: #e6def3; --g3: #dcecd9; --g4: #f3dcdc; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --g0: #1c3f46; --g1: #45381d; --g2: #352e4d; --g3: #213f2b; --g4: #472b2d; } }
+:root[data-theme='dark'] { --g0: #1c3f46; --g1: #45381d; --g2: #352e4d; --g3: #213f2b; --g4: #472b2d; }
+.anim .g0 td { background: var(--g0); } .anim .g1 td { background: var(--g1); } .anim .g2 td { background: var(--g2); } .anim .g3 td { background: var(--g3); } .anim .g4 td { background: var(--g4); }
+.anim tr.now td { background: var(--accent-soft); box-shadow: inset 0 2px var(--accent), inset 0 -2px var(--accent); } .anim tr.used td { box-shadow: inset 0 -2px var(--accent); }
+.anim tr.unseen td { visibility: hidden; } .anim tr.struck td { opacity: .35; text-decoration: line-through; } .anim tr.repeat td, .copy { background: var(--warn-soft); } .copy { color: var(--warn); font-weight: 600; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; } .tname { margin: 0 0 4px; } .visual .data { font-size: .86rem; } .visual .data th, .visual .data td { padding: 5px 8px; }
+.choice { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; } .choice legend { font-weight: 600; margin-bottom: 8px; padding: 0; } .choice label { display: flex; gap: 12px; align-items: baseline; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; cursor: pointer; } .choice label.on { border-color: var(--accent); background: var(--accent-soft); } .choice input { accent-color: var(--accent); }
+.lookup { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 12px; } .extra { margin-top: 30px; } .dots .filled { background: var(--accent-soft); color: var(--accent); border-color: transparent; } .steps button:disabled { cursor: default; opacity: .6; } .mistake { margin-top: 14px; }
+@media (max-width: 1100px) { .two { grid-template-columns: minmax(0, 1fr); } }

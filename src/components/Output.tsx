@@ -10,9 +10,11 @@ export type RunOutput =
   | { kind: 'python'; result: PyResult }
   | { kind: 'error'; error: PlainError }
   | { kind: 'stopped'; message: string }
+  | { kind: 'choose' }
   | { kind: 'note'; message: string };
 
 export function OutputView({ out }: { out: RunOutput }) {
+  if (out.kind === 'choose') return null;
   if (out.kind === 'note') return <div className="panel warn" role="status">{out.message}</div>;
   if (out.kind === 'stopped') return <div className="panel warn" role="status"><strong>{out.message}</strong><p>Your code is still in the editor. It was probably doing far more work than needed: look for a loop that never ends or a join without a matching condition.</p></div>;
   if (out.kind === 'error') return <div className="panel bad" role="status">
@@ -32,8 +34,9 @@ export function OutputView({ out }: { out: RunOutput }) {
   </div>;
 }
 
-export type Feedback = { kind: 'sql'; check: CheckResult } | { kind: 'python'; tests: PyResult['tests'] };
+export type Feedback = { kind: 'sql'; check: CheckResult } | { kind: 'python'; tests: PyResult['tests'] } | { kind: 'choose'; message: string };
 export function FeedbackView({ fb }: { fb: Feedback }) {
+  if (fb.kind === 'choose') return <div className="panel bad" role="status" data-testid="feedback"><strong>Not yet.</strong> {fb.message}</div>;
   if (fb.kind === 'python') return <div className="panel bad" role="status"><strong>Not yet.</strong>
     <ul className="tests">{fb.tests.map((t, i) => <li key={i} className={t.ok ? 'ok' : 'no'}>{t.name}{!t.ok && <>: got <code>{t.actual}</code>, expected <code>{t.expected}</code></>}</li>)}</ul>
   </div>;

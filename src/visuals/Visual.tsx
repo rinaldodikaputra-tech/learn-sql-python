@@ -4,25 +4,43 @@ import type { Value } from '../checker/sql.ts';
 import { CellView } from '../components/ResultTable.tsx';
 import { runSql, type SqlResult } from '../engines/sql.ts';
 import type { VisualSpec } from '../lessons.ts';
+import { GroupVisual, JoinVisual, SortVisual, WindowVisual } from './Moving.tsx';
 import { Player } from './Player.tsx';
 
 type Of<K extends VisualSpec['kind']> = Extract<VisualSpec, { kind: K }>;
 
+type OneTable = Exclude<VisualSpec, { kind: 'join' }>;
+function queryFor(spec: OneTable) {
+  if (spec.kind === 'filter') return `SELECT *, ${spec.conditions.map((c, i) => `(${c.sql}) AS __c${i}`).join(', ')}, (${spec.keepSql}) AS __keep FROM (${spec.rowsSql})`;
+  if (spec.kind === 'window') return `SELECT *, (${spec.sql}) AS __w FROM (${spec.rowsSql}) ORDER BY ${spec.partition ? spec.partition + ', ' : ''}${spec.order}${spec.desc ? ' DESC' : ''}`;
+  return spec.rowsSql;
+}
+/** The queries behind a visual. The lesson tests run these too. */
+export function visualQueries(spec: VisualSpec): string[] {
+  if (spec.kind === 'join') return [spec.left.sql, spec.right.sql];
+  if (spec.kind === 'group') return [spec.rowsSql, `SELECT ${spec.by}, ${spec.aggs.map((a, i) => `${a.sql} AS a${i}`).join(', ')}${spec.having ? `, (${spec.having.sql}) AS __keep` : ''} FROM (${spec.rowsSql}) GROUP BY ${spec.by} ORDER BY ${spec.by} NULLS LAST`];
+  return [queryFor(spec)];
+}
+
 export function Visual({ spec }: { spec: VisualSpec }) {
-  const [data, setData] = useState<SqlResult | null>(null);
+  const [data, setData] = useState<SqlResult[] | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
     let live = true;
     setData(null); setError('');
-    const sql = spec.kind === 'filter'
-      ? `SELECT *, ${spec.conditions.map((c, i) => `(${c.sql}) AS __c${i}`).join(', ')}, (${spec.keepSql}) AS __keep FROM (${spec.rowsSql})`
-      : spec.rowsSql;
-    runSql(sql).then((d) => live && setData(d), (e) => live && setError(String(e.message ?? e)));
+    Promise.all(visualQueries(spec).map((q) => runSql(q))).then((d) => live && setData(d), (e) => live && setError(String(e.message ?? e)));
     return () => { live = false; };
   }, [spec]);
   if (error) return <div className="panel bad">This visual could not load. {error}</div>;
   if (!data) return <div className="visual loading"><p className="quiet">Loading the visual…</p></div>;
-  return spec.kind === 'select' ? <SelectVisual spec={spec} data={data} /> : <FilterVisual spec={spec} data={data} />;
+  switch (spec.kind) {
+    case 'select': return <SelectVisual spec={spec} data={data[0]} />;
+    case 'filter': return <FilterVisual spec={spec} data={data[0]} />;
+    case 'sort': return <SortVisual spec={spec} data={data[0]} />;
+    case 'group': return <GroupVisual spec={spec} data={data[0]} groups={data[1]} />;
+    case 'join': return <JoinVisual spec={spec} left={data[0]} right={data[1]} />;
+    case 'window': return <WindowVisual spec={spec} data={data[0]} />;
+  }
 }
 
 function SelectVisual({ spec, data }: { spec: Of<'select'>; data: SqlResult }) {
