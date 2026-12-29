@@ -1,0 +1,33 @@
+// Every deliberate problem in the practice data. Tests run each query and confirm the problem is there.
+export interface DataIssue { id: string; table: string; title: string; trap: string; fix: string; sql: string; min: number }
+
+export const ISSUES: DataIssue[] = [
+  { id: 'M01', table: 'deposits', title: 'The same payment is recorded twice', trap: 'Totals and counts are too high.', fix: 'Keep one row per reference.', min: 20,
+    sql: `SELECT count(*) FROM (SELECT reference FROM deposits GROUP BY reference HAVING count(*) > 1)` },
+  { id: 'M02', table: 'deposits, users, trades', title: 'Empty values (NULLs) in method, signup_channel and fee_idr', trap: 'Filters skip these rows silently, and counts of the column are too low.', fix: 'Use IS NULL, COALESCE, and count(*) next to count(column).', min: 200,
+    sql: `SELECT (SELECT count(*) FROM deposits WHERE method IS NULL) + (SELECT count(*) FROM users WHERE signup_channel IS NULL) + (SELECT count(*) FROM trades WHERE fee_idr IS NULL)` },
+  { id: 'M03', table: 'users', title: 'Some test accounts are not flagged', trap: 'Filtering on is_test alone leaves test accounts in, each with deposits of Rp999,999,999.', fix: "Also exclude emails that end in @kancil.test.", min: 10,
+    sql: `SELECT count(*) FROM users WHERE email LIKE '%@kancil.test' AND NOT is_test` },
+  { id: 'M04', table: 'deposits', title: 'Failed and pending deposits sit next to completed ones', trap: 'Summing every row counts money that never arrived.', fix: "Filter on status = 'completed'.", min: 100,
+    sql: `SELECT count(*) FROM deposits WHERE status <> 'completed'` },
+  { id: 'M05', table: 'deposits', title: 'Some records arrive 2 to 9 days late', trap: 'Recent days look weaker than they really are.', fix: 'Compare loaded_at with created_at, and leave out days that are still filling up.', min: 40,
+    sql: `SELECT count(*) FROM deposits WHERE loaded_at >= created_at + INTERVAL 2 DAY` },
+  { id: 'M06', table: 'trades', title: 'trades.traded_at is in Jakarta time; other timestamps are in UTC', trap: 'Comparing them directly is 7 hours wrong, so events near midnight land on the wrong day.', fix: 'Convert to one timezone before comparing or grouping by day.', min: 300,
+    sql: `SELECT count(*) FROM trades WHERE CAST(traded_at AS DATE) <> CAST(traded_at - INTERVAL 7 HOUR AS DATE)` },
+  { id: 'M07', table: 'users', title: 'City names have different capitals and extra spaces', trap: 'Jakarta, jakarta and "Jakarta " count as three cities.', fix: 'Tidy with lower and trim before grouping.', min: 60,
+    sql: `SELECT count(*) FROM users WHERE city <> trim(city) OR city = lower(city) OR city = upper(city)` },
+  { id: 'M08', table: 'fx_rates', title: 'No exchange rates at weekends', trap: 'Joining on the exact date drops weekend deposits.', fix: 'Use the latest rate on or before the date.', min: 10,
+    sql: `SELECT count(*) FROM deposits WHERE currency = 'USD' AND CAST(created_at AS DATE) NOT IN (SELECT rate_date FROM fx_rates)` },
+  { id: 'M09', table: 'fx_rates', title: 'One USD rate was published wrong, then corrected', trap: 'A join on 15 June duplicates rows, and one copy is ten times too small.', fix: 'Keep the latest published_at per day and currency.', min: 1,
+    sql: `SELECT count(*) FROM (SELECT rate_date, currency FROM fx_rates GROUP BY ALL HAVING count(*) > 1)` },
+  { id: 'M10', table: 'instruments', title: 'The ticker KOPI appears twice', trap: 'Joining on ticker duplicates rows.', fix: 'Join on instrument_id.', min: 1,
+    sql: `SELECT count(*) FROM (SELECT ticker FROM instruments GROUP BY ticker HAVING count(*) > 1)` },
+  { id: 'M11', table: 'push_sends', title: 'The etf_week campaign was sent twice to some users', trap: 'The open rate per user is wrong if you count sends.', fix: 'Count distinct users.', min: 20,
+    sql: `SELECT count(*) FROM (SELECT campaign_id, user_id FROM push_sends GROUP BY ALL HAVING count(*) > 1)` },
+  { id: 'M12', table: 'experiment_assignments', title: 'A few users are in both the control and treatment groups', trap: 'They count in both results and blur the comparison.', fix: 'Find them, report them and leave them out.', min: 3,
+    sql: `SELECT count(*) FROM (SELECT experiment_id, user_id FROM experiment_assignments GROUP BY ALL HAVING count(DISTINCT variant) > 1)` },
+  { id: 'M13', table: 'kyc', title: 'Users can have several KYC submissions', trap: 'Joining users to kyc makes extra rows.', fix: 'Pick one submission per user first, such as the first approved one.', min: 100,
+    sql: `SELECT count(*) FROM (SELECT user_id FROM kyc GROUP BY user_id HAVING count(*) > 1)` },
+  { id: 'M14', table: 'deposits', title: 'Amounts are in two currencies', trap: 'Adding 500 USD to 500,000 IDR gives a meaningless total.', fix: 'Convert with fx_rates, or filter to one currency.', min: 40,
+    sql: `SELECT count(*) FROM deposits WHERE currency <> 'IDR'` },
+];
