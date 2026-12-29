@@ -6,7 +6,7 @@ import { Editor } from '../components/Editor.tsx';
 import { Finish } from '../components/Finish.tsx';
 import { inline, Markdown } from '../components/Markdown.tsx';
 import { FeedbackView, OutputView, type RunOutput } from '../components/Output.tsx';
-import { Schema } from '../components/Schema.tsx';
+import { Lookup } from '../components/Schema.tsx';
 import { Countdown, Timer } from '../components/Timer.tsx';
 import { Warmup } from '../components/Warmup.tsx';
 import { curriculum, lessons, PASS_MARK, pickWarmup, TEST_SECONDS, type Lang, type TestItem, type TestLesson } from '../lessons.ts';
@@ -86,12 +86,12 @@ function Questions({ lesson, onHandIn }: { lesson: TestLesson; onHandIn: () => v
   const open = lesson.test.filter((x) => !answered(x)).length;
   const set = (v: string) => updateTest(lesson.id, (s) => ({ answers: { ...s.answers, [t.id]: v } }));
   const go = (n: number) => { setOut(null); setAsking(false); updateTest(lesson.id, () => ({ item: n })); };
-  const run = async () => { setBusy(true); const o = await runCode((t.lang ?? 'sql') as Lang, value); setOut(o); setBusy(false); };
+  const run = async () => { setBusy(true); const o = await runCode((t.lang ?? 'sql') as Lang, value, { files: t.files, setup: t.setup, filesOut: true }); setOut(o); setBusy(false); };
   return <>
     <nav className="dots" aria-label="Questions">{lesson.test.map((x, j) => <button key={x.id} className={`${answered(x) ? 'filled' : ''} ${i === j ? 'on' : ''}`} aria-current={i === j ? 'true' : undefined} aria-label={`Question ${j + 1}, ${answered(x) ? 'answered' : 'open'}`} onClick={() => go(j)}>{j + 1}</button>)}</nav>
     <div className="split" key={t.id}>
       <div className="pane read"><h2>{t.title}</h2><Markdown md={t.prompt} />
-        {t.lang !== 'choose' && <details className="lookup"><summary>Look up a table</summary><Schema /></details>}</div>
+        <Lookup ch={t} /></div>
       <div className="pane work">
         {t.lang === 'choose' ? <Choice name={t.id} options={t.options!} value={value} single={isSingle(t)} onChange={set} />
           : <><Editor value={value} lang={t.lang ?? 'sql'} label="Test editor" onChange={set} onRun={run} />

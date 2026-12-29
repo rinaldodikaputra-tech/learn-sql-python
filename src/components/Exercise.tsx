@@ -6,7 +6,7 @@ import { Choice, choiceText } from './Choice.tsx';
 import { Editor } from './Editor.tsx';
 import { Markdown } from './Markdown.tsx';
 import { FeedbackView, OutputView, type RunOutput } from './Output.tsx';
-import { Schema } from './Schema.tsx';
+import { Lookup } from './Schema.tsx';
 
 const LEVEL = { guided: 'Guided', supported: 'With a little help', independent: 'On your own', fix: 'Fix the mistake' } as const;
 const tidy = (s: string) => s.replace(/\s+/g, ' ').trim().replace(/;$/, '').trim().toLowerCase();
@@ -34,7 +34,7 @@ export function ExerciseView({ ex, onSolved }: { ex: PracticeItem; onSolved?: ()
   const run = async () => {
     if (lang === 'choose') return;
     setBusy(true); setVerdict(null);
-    const o = await runCode(lang as Lang, code);
+    const o = await runCode(lang as Lang, code, { files: ch.files, setup: ch.setup, filesOut: true });
     if (alive.current) { setOut(o); setBusy(false); }
   };
   const check = async () => {
@@ -69,7 +69,7 @@ export function ExerciseView({ ex, onSolved }: { ex: PracticeItem; onSolved?: ()
         {ex.similar && <button className="btn primary" onClick={() => setOnSimilar(true)}>Try a similar question</button>}
       </div>}
       {onSimilar && <button className="btn quiet-btn" onClick={() => setOnSimilar(false)}>Back to the first question</button>}
-      {lang === 'sql' && <details className="lookup"><summary>Look up a table</summary><Schema /></details>}
+      <Lookup ch={ch} />
     </div>
     <div className="pane work">
       {lang === 'choose' ? <Choice key={id} name={id} options={ch.options!} value={code} single={!ch.solution.includes(',')} onChange={draft} />

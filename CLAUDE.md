@@ -40,6 +40,16 @@ Working level is enough. Go deep on common tasks and skip rare topics.
 - A question with `lang: 'choose'` has options to tick instead of code. Its `solution` is the option numbers from 0, such as `'0,2'`.
 - Three hints: nudge, approach, partial code. The solution opens after 2 real tries, followed by a similar question.
 
+## Python lessons
+- `lang: 'python'` on the lesson applies to all its code. One exercise can still be `lang: 'sql'` or `'choose'`.
+- `table: 'name'` compares that variable, row by row, with the one in the solution. `tests` holds hidden tests: `check(name, actual, expected)`, with helpers `_stdout`, `_lines`, `_code`, `_has(name)`, `_chart()` and `_web.log`. Both can be used together.
+- `files` adds small files to a lesson. `setup` is hidden code that runs first, for example to write an Excel file or to define a practice website with `web.site(host, handler)`. Nothing ever reaches the real internet, and `time.sleep` costs no time when practice sites are used.
+- A wrong answer that stops with an error needs `error: true`.
+- The visual `{ kind: 'steps', title, code, notes }` runs short code line by line: at most 40 steps and 46 characters per line.
+- In lesson text, a code block that contains empty lines ends with a line `ENDCODE`.
+- Every run starts with fresh copies of the practice files, so learner code cannot break them.
+- Script mode (Playground, Python tab) opens .py, CSV and Excel files from the laptop. They stay in the browser tab and are never uploaded. Keep the warning about real company and customer data.
+
 ## Story and data
 - The learner is a new analyst at Kancil, a fictional app. 2-3 sentences of story per session, building towards the capstone: should the deposit-reminder push go to every new user?
 - Colleagues so far: Maya (Growth), Bayu (Compliance), Sari (Finance), Dewi (Product), Tito (Data team).
@@ -60,8 +70,8 @@ Calm, readable for an hour, light and dark. No 3D, avatars, sound, points, badge
 
 ## Commands
 - `npm install`, then `npm run build` (app), `npm run data` (practice data), `npm run engines` (SQL and Python engines)
-- `npm run extras` downloads pandas, charts, Excel and timezone support before `npm run engines`. Only needed when versions change.
-- `npm test` (logic) and `npm run test:browser` (lessons, main journey, timed tests and catch-up days, runaway code). Run both before every commit.
+- `npm run extras` downloads pandas, charts, Excel, DuckDB for Python, requests and timezone support before `npm run engines`. Only needed when versions change.
+- `npm test` (logic) and `npm run test:browser` (lessons, main journey, Python and script mode, timed tests and catch-up days, runaway code). Run both before every commit.
 - `node tests/browser/lessons.mjs 13 14` checks only those sessions, which is quicker while writing.
 
 ## How to work

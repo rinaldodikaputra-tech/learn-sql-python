@@ -19,7 +19,7 @@ mkdirSync(wheels, { recursive: true }); mkdirSync(ext, { recursive: true });
 
 const need = new Set();
 const add = (name) => { const p = lock.packages[name]; if (!p) throw new Error('not in Pyodide: ' + name); if (!need.has(name)) { need.add(name); p.depends.forEach(add); } };
-['pandas', 'matplotlib', 'beautifulsoup4'].forEach(add);
+['pandas', 'matplotlib', 'beautifulsoup4', 'duckdb', 'requests', 'tzdata'].forEach(add);
 for (const name of need) {
   const p = lock.packages[name], file = path.join(wheels, p.file_name);
   if (existsSync(file)) continue;

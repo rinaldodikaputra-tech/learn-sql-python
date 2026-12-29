@@ -66,6 +66,21 @@ describe('plain error messages', () => {
   test('python', () => {
     expect(explainPyError({ type: 'TypeError', message: "unsupported operand type(s) for +: 'int' and 'str'", line: 2 }).help).toMatch(/text and a number/);
   });
+  test('the most common Python and pandas mistakes', () => {
+    const cases: [string, string, RegExp][] = [
+      ['SyntaxError', "expected ':'", /colon/],
+      ['SyntaxError', "'(' was never closed", /not closed/],
+      ['ValueError', 'The truth value of a Series is ambiguous. Use a.empty', /& and \|/],
+      ['ValueError', "invalid literal for int() with base 10: '1.250'", /Remove dots/],
+      ['TypeError', "unsupported operand type(s) for +: 'NoneType' and 'int'", /return/],
+      ['TypeError', 'list indices must be integers or slices, not str', /list of dictionaries/],
+      ['MergeError', 'Merge keys are not unique in right dataset; not a one-to-one merge', /unique/],
+      ['KeyError', "'amout'", /df\.columns/],
+      ['HTTPError', '404 Client Error: Not Found for url: x', /address does not exist/],
+      ['AssertionError', 'A fee is missing', /The check says: A fee is missing/],
+    ];
+    for (const [type, message, help] of cases) expect(explainPyError({ type, message, line: 1 }).help, `${type}: ${message}`).toMatch(help);
+  });
 });
 
 describe('tick-the-right-ones questions', () => {

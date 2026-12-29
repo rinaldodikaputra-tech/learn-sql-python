@@ -44,9 +44,11 @@ loadLessons().then(() => {
 }, (e) => root.render(<main className="page"><h1>The app could not start</h1><p>{String(e.message ?? e)}</p></main>));
 
 // Lets the automated tests run every lesson answer through the same code the screens use.
-import { checkAnswer } from './run.ts';
-import { lessons, lessonErrors, curriculum, exercisesOf } from './lessons.ts';
+import { checkAnswer, runCode } from './run.ts';
+import { lessons, lessonErrors, curriculum, exercisesOf, pickWarmup } from './lessons.ts';
+import { getState } from './store.ts';
 import { visualQueries } from './visuals/Visual.tsx';
+import { runPython } from './engines/python.ts';
 import { runSql } from './engines/sql.ts';
 import { ISSUES } from './data/issues.ts';
-Object.assign(window, { __tests: { checkAnswer, runSql, lessons, lessonErrors, curriculum: () => curriculum, exercisesOf, visualQueries, ISSUES } });
+Object.assign(window, { __tests: { checkAnswer, runSql, runPython, runCode, pickWarmup, getState, lessons, lessonErrors, curriculum: () => curriculum, exercisesOf, visualQueries, ISSUES } });

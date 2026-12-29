@@ -8,6 +8,7 @@ import { Timer } from '../components/Timer.tsx';
 import { Warmup } from '../components/Warmup.tsx';
 import { BlockView } from '../components/Blocks.tsx';
 import { lessonErrors, lessonFile, lessons, pickWarmup, type NormalLesson } from '../lessons.ts';
+import { startPython } from '../engines/python.ts';
 import { runCode } from '../run.ts';
 import { exerciseState, getState, saveNote, sessionState, updateExercise, updateSession, useProgress } from '../store.ts';
 import { TestSession } from './Test.tsx';
@@ -29,6 +30,7 @@ function Session({ lesson }: { lesson: NormalLesson }) {
   const st = sessionState(progress, lesson.id);
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!st.warmup) updateSession(lesson.id, () => ({ warmup: pickWarmup(getState(), lesson.id) })); }, []);
+  useEffect(() => { if (lesson.lang === 'python') startPython().catch(() => {}); }, []); // so Python is ready after the warm-up
   const go = (step: number, item = 0) => { updateSession(lesson.id, () => ({ step, item })); top.current?.scrollIntoView(); };
   return <main className="session" ref={top}>
     <header className="session-head">
@@ -53,7 +55,7 @@ function Learn({ lesson, onDone }: { lesson: NormalLesson; onDone: () => void })
   const code = exerciseState(progress, id).draft ?? example?.code ?? '';
   const [out, setOut] = useState<RunOutput | null>(null);
   const [busy, setBusy] = useState(false);
-  const run = async () => { setBusy(true); setOut(await runCode(lang, code)); setBusy(false); };
+  const run = async () => { setBusy(true); setOut(await runCode(lang, code, { files: example?.files, setup: example?.setup, filesOut: true })); setBusy(false); };
   return <div className="split learn">
     <div className="pane read">
       <p className="goal"><strong>After this session you can:</strong> {inline(lesson.goal)}</p>

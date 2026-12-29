@@ -3,7 +3,9 @@ import { loadScript } from './engines/assets.ts';
 import type { Progress } from './store.ts';
 
 export type Lang = 'sql' | 'python';
-export interface Challenge {
+/** Extra practice files (name to text), and Python that prepares Excel files or practice websites. Set for a whole lesson or for one question. */
+export interface Extras { files?: Record<string, string>; setup?: string }
+export interface Challenge extends Extras {
   prompt: string;
   /** 'choose' is a tick-the-right-ones question. Its answers are option numbers from 0, such as '0,2'. */
   lang?: Lang | 'choose'; options?: string[];
@@ -12,6 +14,8 @@ export interface Challenge {
   ordered?: boolean; checkNames?: boolean;
   /** Python: hidden tests that call check(name, actual, expected). */
   tests?: string;
+  /** Python: the variable to compare with the solution's, row by row. */
+  table?: string;
   /** Shown after a correct answer. */
   why?: string;
   /** Common wrong answers. Automated tests confirm that each one fails. */
@@ -30,21 +34,25 @@ export type VisualSpec =
   | { kind: 'sort'; title: string; table: string; rowsSql: string; by: { col: string; desc?: boolean }[]; limit?: number }
   | { kind: 'group'; title: string; table: string; rowsSql: string; by: string; aggs: { label: string; sql: string }[]; having?: { label: string; sql: string } }
   | { kind: 'join'; title: string; type: 'inner' | 'left'; left: { name: string; sql: string }; right: { name: string; sql: string }; leftKey: string; rightKey: string; keep: { left: string[]; right: string[] }; ending: string }
-  | { kind: 'window'; title: string; table: string; rowsSql: string; partition?: string; order: string; desc?: boolean; label: string; sql: string; uses: 'so-far' | 'previous' | 'rank' | number; keepFirst?: string };
+  | { kind: 'window'; title: string; table: string; rowsSql: string; partition?: string; order: string; desc?: boolean; label: string; sql: string; uses: 'so-far' | 'previous' | 'rank' | number; keepFirst?: string }
+  /** Runs Python code line by line. "notes" adds a sentence to a line number. */
+  | ({ kind: 'steps'; title: string; code: string; notes?: Record<number, string> } & Extras);
 export type Block =
   | { type: 'text'; md: string }
   | { type: 'terms'; items: [string, string][] }
-  | { type: 'example'; title: string; lang: Lang; code: string; steps: [string, string][] }
+  | ({ type: 'example'; title: string; lang: Lang; code: string; steps: [string, string][] } & Extras)
   | { type: 'visual'; spec: VisualSpec }
-  | { type: 'whatif'; title: string; ask: string; template: string; controls: Control[] }
+  | ({ type: 'whatif'; title: string; ask: string; lang?: Lang; template: string; controls: Control[] } & Extras)
   | { type: 'bigquery'; md: string }
   | { type: 'work'; md: string };
-interface Common {
+interface Common extends Extras {
+  /** The language of every question that does not name one. */
+  lang?: Lang;
   id: number; title: string; goal: string;
   story: { from: string; role: string; text: string };
   recall: Recall[];
   /** Numbers quoted in the lesson text. Automated tests run each query to prove the number. */
-  facts?: { sql: string; is: number | string | boolean }[];
+  facts?: { sql?: string; py?: string; is: number | string | boolean }[];
   cheats: { title: string; code: string; note: string }[];
 }
 export interface TestLesson extends Common { kind: 'test'; review: Block[]; test: TestItem[] }
@@ -89,6 +97,17 @@ export function validateLesson(l: Lesson, id: number): string | null {
 }
 const file = (id: number) => `lessons/session-${String(id).padStart(2, '0')}.js`;
 
+/** Gives every question and example the language and practice files of its lesson. */
+function shareExtras(l: Lesson) {
+  const give = (x: Extras & { lang?: string }) => { x.lang ??= l.lang; if (l.files) x.files = { ...l.files, ...x.files }; x.setup ??= l.setup; };
+  if (l.kind === 'test') l.test.forEach(give);
+  for (const e of exercisesOf(l)) {
+    give(e);
+    e.similar.lang ??= e.lang; e.similar.files ??= e.files; e.similar.setup ??= e.setup;
+  }
+  for (const b of l.kind === 'test' ? l.review : l.learn) { if (b.type === 'example' || b.type === 'whatif') give(b); if (b.type === 'visual' && b.spec.kind === 'steps') give(b.spec as Extras); }
+}
+
 export async function loadLessons() {
   window.curriculum = (c) => { curriculum = c; };
   await loadScript('lessons/curriculum.js');
@@ -96,7 +115,9 @@ export async function loadLessons() {
   let current = 0;
   window.lesson = (l) => {
     const problem = validateLesson(l, current);
-    if (problem) lessonErrors.set(current, problem); else lessons.set(current, l);
+    if (problem) { lessonErrors.set(current, problem); return; }
+    shareExtras(l);
+    lessons.set(current, l);
   };
   for (const s of curriculum.sessions.filter((x) => x.ready)) {
     current = s.id;
@@ -135,12 +156,18 @@ export function pickWarmup(s: Progress, session: number): string[] {
   const weak = weakSkills(s, session);
   const targets = new Set(Object.keys(s.targets).filter((k) => s.targets[k] > 0));
   // One short query: after a failed test, and always from session 21 so that SQL stays fresh.
-  const code = targets.size ? pickPractice(s, session, 1, targets) : session >= 21 ? pickPractice(s, Math.min(session, 21), 1) : [];
+  const code = targets.size ? pickPractice(s, session, 1, targets) : [];
+  if (session >= 21 && !code.some((c) => c.lang !== 'python' && c.lang !== 'choose')) {
+    const short = pickPractice(s, 21, Infinity).filter((c) => (c.lang ?? 'sql') === 'sql' && c.solution.length <= 200);
+    // Start at a different place each session, so the same question does not come back every day.
+    const fresh = short.filter((c) => !s.exercises[c.id]?.solved);
+    code.push(...(fresh.length ? fresh.slice(0, 1) : short.length ? [short[(session * 7) % short.length]] : []));
+  }
   const score = (r: Recall, id: number) => {
     const h = s.recall[r.id];
     return (h?.lastWrong ? 100 : 0) + (targets.has(r.skill) ? 60 : 0) + (weak.has(r.skill) ? 30 : 0) + (h ? 0 : 15) - (h?.right ?? 0) * 10 + id / 10;
   };
-  const recall = earlier.flatMap((l) => l.recall.map((r) => ({ r, p: score(r, l.id) }))).sort((a, b) => b.p - a.p).slice(0, code.length ? 3 : 5);
+  const recall = earlier.flatMap((l) => l.recall.map((r) => ({ r, p: score(r, l.id) }))).sort((a, b) => b.p - a.p).slice(0, code.length > 1 ? 2 : code.length ? 3 : 5);
   return [...recall.map((x) => x.r.id), ...code.map((c) => `code:${c.id}`)];
 }
 export const findRecall = (id: string): Recall | undefined => {

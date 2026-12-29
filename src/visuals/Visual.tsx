@@ -6,10 +6,11 @@ import { runSql, type SqlResult } from '../engines/sql.ts';
 import type { VisualSpec } from '../lessons.ts';
 import { GroupVisual, JoinVisual, SortVisual, WindowVisual } from './Moving.tsx';
 import { Player } from './Player.tsx';
+import { StepsVisual } from './Steps.tsx';
 
 type Of<K extends VisualSpec['kind']> = Extract<VisualSpec, { kind: K }>;
 
-type OneTable = Exclude<VisualSpec, { kind: 'join' }>;
+type OneTable = Exclude<VisualSpec, { kind: 'join' | 'steps' }>;
 function queryFor(spec: OneTable) {
   if (spec.kind === 'filter') return `SELECT *, ${spec.conditions.map((c, i) => `(${c.sql}) AS __c${i}`).join(', ')}, (${spec.keepSql}) AS __keep FROM (${spec.rowsSql})`;
   if (spec.kind === 'window') return `SELECT *, (${spec.sql}) AS __w FROM (${spec.rowsSql}) ORDER BY ${spec.partition ? spec.partition + ', ' : ''}${spec.order}${spec.desc ? ' DESC' : ''}`;
@@ -17,6 +18,7 @@ function queryFor(spec: OneTable) {
 }
 /** The queries behind a visual. The lesson tests run these too. */
 export function visualQueries(spec: VisualSpec): string[] {
+  if (spec.kind === 'steps') return [];
   if (spec.kind === 'join') return [spec.left.sql, spec.right.sql];
   if (spec.kind === 'group') return [spec.rowsSql, `SELECT ${spec.by}, ${spec.aggs.map((a, i) => `${a.sql} AS a${i}`).join(', ')}${spec.having ? `, (${spec.having.sql}) AS __keep` : ''} FROM (${spec.rowsSql}) GROUP BY ${spec.by} ORDER BY ${spec.by} NULLS LAST`];
   return [queryFor(spec)];
@@ -39,6 +41,7 @@ export function Visual({ spec }: { spec: VisualSpec }) {
     case 'sort': return <SortVisual spec={spec} data={data[0]} />;
     case 'group': return <GroupVisual spec={spec} data={data[0]} groups={data[1]} />;
     case 'join': return <JoinVisual spec={spec} left={data[0]} right={data[1]} />;
+    case 'steps': return <StepsVisual spec={spec} />;
     case 'window': return <WindowVisual spec={spec} data={data[0]} />;
   }
 }
