@@ -25,7 +25,7 @@ export interface Exercise extends Challenge { id: string; skill: string; level: 
 /** A colleague reacts to a right answer. */
 export interface Says { from: string; text: string }
 /** A question that can be shown on its own. Hints and the similar question are optional here. */
-export type PracticeItem = Challenge & { id: string; skill: string; title: string; level?: Exercise['level']; hints?: [string, string, string]; similar?: Challenge; says?: Says; /** After a right answer, slips with the same value in this column are clipped together. */ clip?: string };
+export type PracticeItem = Challenge & { id: string; skill: string; title: string; level?: Exercise['level']; hints?: [string, string, string]; similar?: Challenge; says?: Says; /** After a right answer, rows with the same value in this column move together. */ clip?: string };
 /** A test question. "session" is where the topic was taught. */
 export type TestItem = Challenge & { id: string; skill: string; title: string; session: number };
 export type Recall = { id: string; skill: string; q: string; options: string[]; answer: number; why: string };
@@ -201,3 +201,6 @@ export function skillReport(s: Progress): SkillReport[] {
     return { id, name, score, answered: marks.length, label: score === null ? 'Not started' : score < 0.6 ? 'Needs practice' : score < 0.85 ? 'Getting there' : 'Solid' };
   });
 }
+
+/** The name of a case: its own name, or the title of the session. */
+export const caseName = (n: number) => lessons.get(n)?.case ?? curriculum.sessions[n - 1]?.title ?? `Case ${n}`;

@@ -1,16 +1,15 @@
-// A session is one case, told in five scenes: Arrive, Briefing, Learn, Investigate, Deliver. Then the case is closed.
-import { useEffect, useState, type ReactNode } from 'react';
+// A session is one case, told in five scenes: Arrive, Briefing, Learn, Investigate, Deliver. Then the case is closed and its window lights up.
+import { useEffect, useState } from 'react';
 import { Board, boardsOf } from '../components/Boards.tsx';
 import { ExerciseView } from '../components/Exercise.tsx';
 import { inline, Markdown } from '../components/Markdown.tsx';
 import { Timer } from '../components/Timer.tsx';
 import { WarmupCards } from '../components/Warmup.tsx';
 import { startPython } from '../engines/python.ts';
-import { lessonErrors, lessonFile, lessons, pickWarmup, type NormalLesson } from '../lessons.ts';
+import { caseName, lessonErrors, lessonFile, lessons, pickWarmup, type NormalLesson } from '../lessons.ts';
 import { buildPlan, formatDate, localToday, type UnitId } from '../schedule/schedule.ts';
 import { exerciseState, getState, markDone, saveNote, sessionState, updateSession, useProgress } from '../store.ts';
-import { CaseWall, caseName } from '../world/CaseWall.tsx';
-import { City } from '../world/City.tsx';
+import { CityWindow } from '../world/City.tsx';
 import { moveTo } from '../world/move.ts';
 import { personOf, Portrait, Says } from '../world/People.tsx';
 import { greeting, lightAt, useNow } from '../world/time.ts';
@@ -39,12 +38,12 @@ function Session({ lesson }: { lesson: NormalLesson }) {
   const light = lightAt(useNow().getHours());
   useEffect(() => { if (!st.warmup) updateSession(lesson.id, () => ({ warmup: pickWarmup(getState(), lesson.id) })); }, []);
   useEffect(() => { if (lesson.lang === 'python') startPython().catch(() => {}); }, []); // so Python is ready after the warm-up
-  const go = (to: number, item = 0) => moveTo(() => { updateSession(lesson.id, () => toSaved({ scene: to, item })); scrollTo(0, 0); }, to < scene || (to === scene && item < st.item) ? 'back' : 'next');
+  const go = (to: number, item = 0) => moveTo(() => { updateSession(lesson.id, () => toSaved({ scene: to, item })); scrollTo(0, 0); });
   const closed = scene === 4 && st.item === 2 && Boolean(progress.done[`s${lesson.id}`]);
   if (closed) return <CaseClosed lesson={lesson} onReread={() => go(4, 1)} />;
-  return <main className={`world session-${SCENES[scene][0].toLowerCase()}`} data-time={scene === 4 ? 'dusk' : light}>
+  return <main className={`world at-${SCENES[scene][0].toLowerCase()}`} data-time={light}>
     <header className="top">
-      <a className="btn" href="#/today">Back to my desk</a>
+      <a className="btn quiet-btn" href="#/today">Back to my desk</a>
       <h1>Case {lesson.id}: {lesson.case ?? lesson.title}</h1>
       <nav className="line" aria-label="Scenes of this case">{SCENES.map(([name, min], i) =>
         <button key={name} className={i < scene ? 'past' : i === scene ? 'on' : ''} aria-current={i === scene ? 'step' : undefined} title={min ? `About ${min} minutes` : undefined} onClick={() => i !== scene && go(i)}>{name}</button>)}</nav>
@@ -60,40 +59,30 @@ function Session({ lesson }: { lesson: NormalLesson }) {
 
 function Arrive({ lesson, ids, onDone }: { lesson: NormalLesson; ids: string[]; onDone: () => void }) {
   const now = useNow();
-  const [{ done, total, wide }, set] = useState({ done: 0, total: 1, wide: false });
-  return <section className={`scene arrive ${wide ? 'wide' : ''}`}>
-    <City view="0 60 1600 640" sign={signOf(lesson)} train />
-    <div className="ledge" aria-hidden="true"><Coffee left={1 - done / Math.max(1, total)} /></div>
-    <div className="seat">
-    <div className="hello"><h2>{greeting(now.getHours())}.</h2>{done < total && <button className="btn" onClick={onDone}>Skip to the briefing</button>}
-      {done === 0 && <p>Wake up what you know while you finish your coffee. A wrong answer is useful: it comes back another day.</p>}</div>
-    <WarmupCards ids={ids} onAt={(d, t, w) => set({ done: d, total: t, wide: w })} end={<button className="btn primary" onClick={onDone}>See what {lesson.story.from} needs</button>} />
+  const done = doneCases(useProgress());
+  const [{ behind, total, wide }, set] = useState({ behind: 0, total: 1, wide: false });
+  return <section className={`scene ${wide ? 'wide' : 'split-view'}`}>
+    <div className="side">
+      <div className="hello"><h2>{greeting(now.getHours())}</h2>{behind < total && <button className="btn quiet-btn" onClick={onDone}>Skip to the briefing</button>}</div>
+      {behind === 0 && <p className="quiet">A short warm-up from memory. What you get wrong comes back another day.</p>}
+      <WarmupCards ids={ids} onAt={(d, t, w) => set({ behind: d, total: t, wide: w })} end={<button className="btn primary" onClick={onDone}>See what {lesson.story.from} needs</button>} />
     </div>
+    {!wide && <CityWindow done={done} next={lesson.id} />}
   </section>;
 }
-/** A glass of kopi susu. It empties as the warm-up goes on. */
-function Coffee({ left }: { left: number }) {
-  return <svg className="coffee" viewBox="0 0 150 200"><ellipse cx="75" cy="186" rx="66" ry="10" fill="#000" opacity=".3" /><path d="M22 40h106l-12 136q-41 14-82 0Z" fill="#fff" opacity=".22" />
-    <clipPath id="glass"><path d="M27 48h96l-11 124q-37 12-74 0Z" /></clipPath>
-    <g clipPath="url(#glass)"><g className="fill" style={{ translate: `0 ${(1 - left) * 112}px` }}><path d="M0 62h150v140H0Z" fill="#6b3a1e" /><path d="M0 62h150v14q-40 12-75 0t-75 4Z" fill="#c99467" /></g><path d="M0 164h150v40H0Z" fill="#f0dfc4" /></g>
-    <path d="M22 40h106l-12 136q-41 14-82 0Z" fill="none" stroke="#fff" strokeWidth="3" opacity=".75" /><path d="M36 56l8 100" stroke="#fff" strokeWidth="6" opacity=".45" strokeLinecap="round" /><path d="M96 20 74 150" stroke="#d9dfd9" strokeWidth="5" strokeLinecap="round" /></svg>;
-}
-/** Digits for the lit windows of the tower: the number in the case, or the case number. */
-export const signOf = (l: { id: number; case?: string }) => (l.case?.replace(/\D/g, '') || String(l.id).padStart(2, '0')).slice(0, 4);
+export const doneCases = (s: { done: Record<string, unknown> }) => Object.keys(s.done).filter((k) => k[0] === 's').map((k) => Number(k.slice(1)));
 
 function Briefing({ lesson, onDone }: { lesson: NormalLesson; onDone: () => void }) {
   const progress = useProgress();
   const { from, role, text } = lesson.story;
-  const p = personOf(from);
   const before = [...lessons.values()].filter((l) => l.id < lesson.id && l.story.from === from && l.kind !== 'test' && progress.done[`s${l.id}`]).at(-1);
-  return <section className="scene briefing" style={{ '--wall': p.look.wall } as React.CSSProperties}>
-    <figure className="who"><Portrait name={from} mood="worried" plain /></figure>
-    <div className="brief">
+  return <section className="scene briefing">
+    <div>
       <h2>{lesson.case ?? lesson.title}</h2>
-      <blockquote><p>{inline(text)}</p></blockquote>
-      <p className="from"><strong>{from}, {role}.</strong> {p.about}{before && <> You closed case {before.id} for {from}: {before.case ?? before.title}</>}</p>
+      <blockquote>{inline(text)}</blockquote>
       <button className="btn primary big" onClick={onDone}>Take the case</button>
     </div>
+    <aside><Portrait name={from} /><p><strong>{from}, {role}</strong></p><p>{personOf(from).about}</p>{before && <p>You closed case {before.id} for {from}: {before.case ?? before.title}</p>}</aside>
   </section>;
 }
 
@@ -101,14 +90,13 @@ function Learn({ lesson, onDone }: { lesson: NormalLesson; onDone: () => void })
   const progress = useProgress();
   const boards = boardsOf(lesson.learn);
   const at = Math.min(sessionState(progress, lesson.id).board ?? 0, boards.length - 1);
-  const go = (n: number) => moveTo(() => { updateSession(lesson.id, () => ({ board: n })); scrollTo(0, 0); }, n < at ? 'back' : 'next');
+  const go = (n: number) => moveTo(() => { updateSession(lesson.id, () => ({ board: n })); scrollTo(0, 0); });
   return <section className="scene learn">
     <div className="board"><Board key={at} lesson={lesson} blocks={boards[at]} first={at === 0} /></div>
-    <nav className="ledge" aria-label="Boards of this lesson">
-      <span className="pens" aria-hidden="true"><i /><i /><i /></span>
-      {at > 0 && <button className="btn" onClick={() => go(at - 1)}>Previous board</button>}
-      <span className="pages">{boards.map((_, i) => <button key={i} aria-label={`Board ${i + 1} of ${boards.length}`} aria-current={i === at ? 'true' : undefined} onClick={() => i !== at && go(i)}>{i + 1}</button>)}</span>
-      {at < boards.length - 1 ? <button className="btn primary" onClick={() => go(at + 1)}>Next board</button> : <button className="btn primary" onClick={onDone}>Start investigating</button>}
+    <nav className="pager" aria-label="Pages of this lesson">
+      <span className="quiet">Page {at + 1} of {boards.length}</span>
+      {at > 0 && <button className="btn" onClick={() => go(at - 1)}>Previous page</button>}
+      {at < boards.length - 1 ? <button className="btn primary" onClick={() => go(at + 1)}>Next page</button> : <button className="btn primary" onClick={onDone}>Start investigating</button>}
     </nav>
   </section>;
 }
@@ -140,9 +128,8 @@ function Deliver({ lesson, item, go }: { lesson: NormalLesson; item: number; go:
   if (item === 0) return <section className="scene investigate deliver">
     <ExerciseView ex={exercise} foot={<button className={exerciseState(progress, exercise.id).solved ? 'btn primary' : 'btn'} onClick={() => go(4, 1)}>Write to {from}</button>} />
   </section>;
-  const close = () => moveTo(() => { markDone(`s${lesson.id}` as UnitId); updateSession(lesson.id, () => toSaved({ scene: 4, item: 2 })); scrollTo(0, 0); }, 'in');
+  const close = () => moveTo(() => { markDone(`s${lesson.id}` as UnitId); updateSession(lesson.id, () => toSaved({ scene: 4, item: 2 })); scrollTo(0, 0); });
   return <section className="scene reply">
-    <City view="0 60 1600 640" sign={signOf(lesson)} train />
     <div className={`letter ${explain.template ? 'long' : ''}`}>
       <h2>To {from}</h2>
       <Markdown md={explain.prompt} />
@@ -153,28 +140,30 @@ function Deliver({ lesson, item, go }: { lesson: NormalLesson; item: number; go:
     </div>
     <div className="answer">
       {saved ? <>
-        <Says from={from} mood="happy">{thanks ?? personOf(from).thanks}</Says>
+        <Says from={from}>{thanks ?? personOf(from).thanks}</Says>
         <div className="model" data-testid="model"><strong>A model answer to compare with</strong><Markdown md={explain.model} /><p className="quiet small">This is not graded. Look for one idea you missed and add it to your message.</p></div>
-        <button className="btn seal" onClick={close}>Close the case</button>
-      </> : <Waiting name={from}><button className="btn" onClick={close}>Close the case without writing</button></Waiting>}
+        <button className="btn primary" onClick={close}>Close the case</button>
+      </> : <><p className="quiet">{from}'s reply and a model answer appear here after you send your message.</p><button className="btn" onClick={close}>Close the case without writing</button></>}
     </div>
   </section>;
 }
-const Waiting = ({ name, children }: { name: string; children: ReactNode }) => <div className="waiting"><span className="face"><Portrait name={name} mood="calm" /></span><p>{name} is waiting for your message.</p>{children}</div>;
 
 function CaseClosed({ lesson, onReread }: { lesson: NormalLesson; onReread: () => void }) {
   const s = useProgress();
   const plan = buildPlan({ ...s.settings, done: s.done, today: localToday() });
-  const done = Object.keys(s.done).filter((k) => k[0] === 's').map((k) => Number(k.slice(1)));
+  const done = doneCases(s);
   const next = plan.next, n = next && next.id[0] === 's' ? Number(next.id.slice(1)) : null;
-  return <main className="world closed" data-time="dusk">
-    <CaseWall done={done} fresh={lesson.id} />
-    <section className="verdict" data-testid="closed">
-      <h1>Case {lesson.id} is closed</h1>
-      <p className="found">{lesson.case ?? lesson.title}</p>
-      <p>You can now {inline(lesson.goal)}</p>
-      <p>{next ? <>{n ? <>Next is case {n}, {caseName(n).replace(/[.?]$/, '')},</> : <>Next is a catch-up day</>} on <strong>{formatDate(next.date, true)}</strong>. Your projected finish is {formatDate(plan.finish, true)}.</> : 'That was the last one.'}</p>
-      <div className="row"><a className="btn primary" href="#/today">Back to my desk</a><button className="btn" onClick={onReread}>Read my message again</button></div>
+  return <main className="world" data-time="dusk">
+    <section className="scene split-view full">
+      <div className="side" data-testid="closed">
+        <p className="quiet">{lesson.case ?? lesson.title}</p>
+        <h1>Case {lesson.id} is closed</h1>
+        <p>You can now {inline(lesson.goal)}</p>
+        <p>{next ? <>{n ? <>Next is case {n}, {caseName(n).replace(/[.?]$/, '')},</> : <>Next is a catch-up day</>} on <strong>{formatDate(next.date, true)}</strong>. Your projected finish is {formatDate(plan.finish, true)}.</> : 'That was the last one.'}</p>
+        <div className="row"><a className="btn primary" href="#/today">Back to my desk</a><button className="btn" onClick={onReread}>Read my message again</button></div>
+        <p className="quiet small tower-note">Each closed case lights a window in the tower: {done.length} of 46. The top one is the question they all lead to: should the deposit reminder go to every new user?</p>
+      </div>
+      <CityWindow done={done} fresh={lesson.id} />
     </section>
   </main>;
 }

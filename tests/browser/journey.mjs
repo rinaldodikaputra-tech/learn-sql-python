@@ -9,7 +9,7 @@ const answer = async (text) => { await type('SQL editor', text); await page.getB
 const text = () => page.locator('body').innerText();
 
 // The desk -> warm-up
-ok((await page.locator('.phone').innerText()).includes('Welcome to Kancil!'), 'the desk shows a message from the colleague');
+ok((await page.locator('.says').innerText()).includes('I have a new case for you'), 'the desk shows a message from the colleague');
 await page.getByRole('link', { name: 'Open case 1' }).click();
 await page.locator('.recall.one .options button').nth(1).click();
 ok((await page.locator('.why').innerText()).startsWith('Not quite'), 'a wrong warm-up answer explains itself');
@@ -27,10 +27,10 @@ await page.getByRole('button', { name: 'See what Maya needs' }).click(); await p
 ok((await text()).includes('Maya, Growth') && (await text()).includes('2,537 people have deposited'), 'the briefing tells the whole story');
 await page.getByRole('button', { name: 'Take the case' }).click();
 
-// Learn: example, visual, what-if, each on its own board
+// Learn: example, visual, what-if, each on its own page
 await page.getByTestId('example').getByRole('button', { name: 'Run' }).click(); await page.getByTestId('row-count').waitFor();
 ok((await page.getByTestId('row-count').innerText()) === '5 rows', 'the example runs');
-await page.getByRole('button', { name: 'Next board' }).click();
+await page.getByRole('button', { name: 'Next page' }).click();
 const v = page.getByTestId('visual');
 const frame = () => v.getAttribute('data-frame').then(Number);
 await v.getByRole('button', { name: 'Play' }).click(); await page.waitForTimeout(1700);
@@ -40,13 +40,13 @@ await v.getByRole('button', { name: 'Skip to end' }).click();
 await page.waitForTimeout(700); // the fade takes under half a second
 ok(await v.locator('tbody tr:visible').count() === 5 && (await v.locator('thead').innerText()).includes('customer'), 'the visual skips to the end: 5 rows, renamed column');
 await v.getByRole('button', { name: 'Replay' }).click(); ok(await frame() <= 1, 'the visual replays');
-await page.getByRole('button', { name: 'Next board' }).click();
+await page.getByRole('button', { name: 'Next page' }).click();
 const count = page.getByTestId('whatif-count');
 await count.filter({ hasText: /^5$/ }).waitFor();
 await page.getByLabel(/^Rows/).fill('12'); await count.filter({ hasText: /^12$/ }).waitFor();
 ok(true, 'the what-if control updates the result');
-await page.getByRole('button', { name: 'Next board' }).click(); await page.locator('.board-body.last').waitFor();
-ok((await text()).includes('In BigQuery'), 'the last board has the BigQuery differences');
+await page.getByRole('button', { name: 'Next page' }).click(); await page.locator('.board-body.last').waitFor();
+ok((await text()).includes('In BigQuery'), 'the last page has the BigQuery differences');
 
 // Practice: wrong, error, right
 await page.getByRole('button', { name: 'Start investigating' }).click();
@@ -77,17 +77,14 @@ await page.getByRole('button', { name: 'Exercise 3' }).click();
 await answer('SELECT deposit_id, amount, status FROM deposits LIMIT 7');
 ok(/2 rows should not be there/.test(await page.getByTestId('feedback').innerText()), 'extra rows are shown');
 
-// Slips, the table view, and the moment the case turns
+// The moment the case turns: rows of the same user move together
 await page.getByRole('button', { name: 'Exercise 6' }).click();
 await type('SQL editor', 'SELECT user_id, deposit_id FROM deposits LIMIT 25'); await page.getByRole('button', { name: 'Run', exact: true }).click();
-await page.locator('.slip').nth(24).waitFor();
-ok(await page.locator('.slip').count() === 25, 'a small result comes out as slips, one for each row');
-await page.getByRole('button', { name: 'Show as a table' }).click();
-ok(await page.locator('.tray tbody tr').count() === 25, 'the same result can be shown as a table');
-await page.getByRole('button', { name: 'Show as slips' }).click();
-await page.getByRole('button', { name: 'Check answer' }).click(); await page.locator('.clipped').nth(2).waitFor();
-ok(/^11,11,14,14,49,49$/.test((await page.locator('.clipped .same dd').allInnerTexts()).join()), 'the same users are clipped together');
-ok((await page.locator('.tray').innerText()).includes('The same people, twice!'), 'Maya reacts to the finding');
+await page.locator('.rows tbody tr').nth(24).waitFor();
+ok(await page.locator('.rows .same').count() === 0, 'before the answer is checked, the rows keep their order');
+await page.getByRole('button', { name: 'Check answer' }).click(); await page.locator('.rows .same').nth(5).waitFor();
+ok(/^11,11,14,14,49,49$/.test((await page.locator('.rows tbody tr td:first-child').allInnerTexts()).slice(0, 6).join()) && await page.locator('.rows tbody tr').count() === 25, 'rows of the same user move together, and none is lost');
+ok((await page.locator('.results').innerText()).includes('The same people, twice!'), 'Maya reacts to the finding');
 
 // Deliver: sample, message, model answer, close the case
 await page.getByRole('button', { name: 'Report to Maya' }).click();
@@ -97,14 +94,14 @@ ok(await page.getByTestId('model').count() === 0, 'the model answer waits until 
 await page.getByRole('button', { name: 'Send to Maya' }).click();
 ok(await page.getByTestId('model').isVisible(), 'the model answer appears next to the note, with no grade');
 await page.getByRole('button', { name: 'Close the case' }).click();
-ok((await page.getByTestId('closed').innerText()).includes('Case 1 is closed') && await page.locator('.card.closed').count() === 1, 'the case can be closed, and goes on the wall');
+ok((await page.getByTestId('closed').innerText()).includes('Case 1 is closed') && await page.locator('.pane.lit').count() === 1, 'the case can be closed, and lights its window');
 
 // Close and reopen
 await page.close();
 const again = await ctx.newPage(); again.on('pageerror', (e) => errors.push(e.message));
 await again.goto(url); await again.getByRole('link', { name: 'Open case 2' }).waitFor();
 ok(true, 'after closing and reopening, case 2 is next');
-await again.getByRole('link', { name: 'My notes' }).click();
+await again.getByRole('link', { name: 'Notes' }).click();
 await again.getByLabel('Search notes and cheat sheet').fill('not a person');
 ok((await again.locator('body').innerText()).includes('Session 1: Reading a table'), 'the note is saved and can be searched');
 await again.goto(url + '#/session/2');
@@ -112,7 +109,7 @@ await again.locator('.recall.one').waitFor();
 ok((await again.locator('.recall.one .count').innerText()) === 'Question 1 of 5', 'the session 2 warm-up asks 5 questions from session 1');
 
 // Backup
-await again.getByRole('link', { name: 'Back to my desk' }).click(); await again.getByRole('link', { name: 'Projected finish' }).click();
+await again.getByRole('link', { name: 'Back to my desk' }).click(); await again.getByRole('link', { name: 'Progress' }).click();
 const [dl] = await Promise.all([again.waitForEvent('download'), again.getByRole('button', { name: 'Export backup' }).click()]);
 const dir = mkdtempSync(path.join(os.tmpdir(), 'backup-')); const file = path.join(dir, 'b.json'); await dl.saveAs(file);
 ok(JSON.parse(readFileSync(file, 'utf8')).done.s1, 'the backup file holds the progress');
@@ -127,7 +124,7 @@ rmSync(dir, { recursive: true });
 const late = await browser.newContext({ offline: true }); const p3 = await late.newPage();
 await p3.clock.setFixedTime(new Date(2026, 11, 30, 9)); await p3.goto(url);
 await p3.getByTestId('finish').waitFor();
-ok((await p3.getByTestId('finish').getAttribute('data-date')) === '2027-03-22' && (await p3.locator('.cal').innerText()).replace(/\s+/g, ' ') === 'Projected finish 22 Monday, March 2027', 'one missed day moves the finish to 22 March', await p3.locator('.cal').innerText());
+ok((await p3.getByTestId('finish').innerText()) === 'Monday, 22 March 2027', 'one missed day moves the finish to 22 March', await p3.getByTestId('finish').innerText());
 await p3.goto(url + '#/curriculum'); await p3.getByLabel('Add a day off').fill('2027-02-01'); await p3.getByRole('button', { name: 'Add', exact: true }).click();
 ok((await p3.locator('#dates').innerText()).includes('Tuesday, 23 March 2027'), 'a new day off moves the finish by one more day');
 

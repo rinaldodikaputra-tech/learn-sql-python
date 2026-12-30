@@ -60,17 +60,23 @@ Working level is enough. Go deep on common tasks and skip rare topics.
 ## Design
 These rules replace all earlier ones. The redesign lives on the branch `redesign`; `main` keeps the old look.
 
-**The feeling.** The learner is a new analyst who solves real cases at a fictional investing app in Jakarta. Opening the app feels like walking into that world. Finishing a session feels like cracking a case.
+**The feeling.** The learner is a new analyst who solves real cases at a fictional investing app in Jakarta. The app should feel like a calm office on floor 23 at a serious company: professional and clean first, immersive second.
 
-**Immersive means:**
-1. A place, not a dashboard. Today is the learner's desk. Light and city view follow the time of day, and the desk changes as cases are completed.
-2. A session is a journey of full-screen scenes: Arrive, Briefing, Learn, Investigate, Deliver. Each has its own mood and layout, with smooth transitions.
-3. 4-5 recurring colleagues with an illustrated portrait, a personality and a way of writing. They send the case, react to findings and remember earlier cases.
+**Clean and professional means** (the learner found the first version "too crowded and childish"):
+- One task per screen. If something does not help the learner do that task, leave it out.
+- No mascots, props, stickers, stamps, sticky notes, tilted paper, speech bubbles, big cartoon faces or playful lettering.
+- One typeface (Schibsted Grotesk, plus JetBrains Mono for code), one main colour (petrol), and amber only for light: lit windows, the next case, rows that belong together.
+- Space and type size show what matters. Avoid boxes inside boxes.
+
+**Immersive still means:**
+1. A place. Today is the learner's window above Jakarta, and the light follows the time of day.
+2. A session is a journey of five scenes: Arrive, Briefing, Learn, Investigate, Deliver. Each has its own layout, joined by a short fade.
+3. 5 recurring colleagues with a small, muted portrait, a personality and a way of writing. They send the case, react to findings and remember earlier cases.
 4. Data feels physical. WHERE drops rows, GROUP BY stacks them, JOIN snaps them together, a bad join visibly multiplies them.
-5. Running a query, getting it wrong, finding the bug and closing the case each have their own satisfying response.
-6. Progress is a case wall that fills up and connects towards the capstone, not a percentage bar.
+5. Running a query, getting it wrong, finding the bug and closing the case each have their own response, all of them quiet.
+6. Progress is the tower opposite: 23 floors with two windows each, one window per case. Closing a case lights its window. The top window is the capstone.
 
-**Visual direction.** A strong point of view: distinctive type, a deliberate palette, real depth and lighting, custom SVG or CSS illustration. Avoid grids of identical rounded cards, default sidebars, purple gradients, emoji as icons, stock-style illustration and default component-library looks. Test: with the logo hidden, any screenshot is still recognisable as this app.
+**Visual direction.** Avoid grids of identical rounded cards, default sidebars, purple gradients, emoji as icons, stock-style illustration and default component-library looks. Test: with the logo hidden, any screenshot is still recognisable as this app.
 
 **Protect the learning.**
 - While the learner writes code, the editor and results are the main thing. The world goes quiet around them.
@@ -82,12 +88,11 @@ These rules replace all earlier ones. The redesign lives on the branch `redesign
 
 **Do not break** lessons, answer checking, schedule, saved progress, export or import. Keep the design in shared tokens and reusable components, so that every session gets it automatically.
 
-**The chosen world: Floor 23, with paper slips.** Session 1 is the reference. The parts live in `src/world/`:
-- `world.css` holds all tokens and scenes. `.screen` (monitor), `.paper`, `.tray`, `.letter` and `.learn` (whiteboard) each set the colours for everything placed on them, so components only use `var(--ink)`, `var(--surface)` and so on.
-- `City`, `People` (portraits, one-line characters, standard replies), `CaseWall`, `Paper` (slips), `time.ts` (light by the hour), `move.ts` (`moveTo()` for every change of scene; any click or key skips it).
-- A result with up to 30 rows and 4 columns prints as slips, with a button to show it as a table. Anything larger is a printed table.
-- `ExerciseView` has the question, code and hints on the left screen, and results and answers on the right desk.
-- Optional lesson keys: `case` (case name; digits in it light up the tower), `story.thanks` (reply when the case is closed), and on an exercise `says: { from, text }` (a colleague reacts to a right answer) and `clip: 'column'` (slips with the same value are clipped together after a right answer). Without them, standard texts are used.
+**Where it lives.** Session 1 is the reference. The parts are in `src/world/`:
+- `world.css` has the layout of every scene. Colours for text and surfaces are the shared tokens in `styles.css`, so light and dark mode work everywhere. The code editor is always dark.
+- `City.tsx` (the window and the tower), `People.tsx` (portraits, one-line characters, standard replies), `Rows.tsx` (results whose rows can move), `time.ts` (light by the hour), `move.ts` (`moveTo()` for every change of scene; any click, key or scroll skips it).
+- `ExerciseView` has the question, code and hints on the left, and results and answers on the right.
+- Optional lesson keys: `case` (case name), `story.thanks` (reply when the case is closed), and on an exercise `says: { from, text }` (a colleague reacts to a right answer) and `clip: 'column'` (after a right answer, rows with the same value in that column move together). Without them, standard texts are used.
 - Saved progress keeps `step` 0-3. `briefed` and `board` are optional extras.
 
 **How to judge it.** Use the frontend-design skill. Do not install browser tools or MCP servers. To see the app, ask the learner for screenshots and name the exact screens. Never say that something looks good without having seen it. No new lessons during the redesign.

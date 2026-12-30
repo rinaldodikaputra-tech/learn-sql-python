@@ -13,7 +13,7 @@ const LEVEL = { guided: 'Guided', supported: 'With a little help', independent: 
 const tidy = (s: string) => s.replace(/\s+/g, ' ').trim().replace(/;$/, '').trim().toLowerCase();
 interface Props { ex: PracticeItem; onSolved?: () => void; tabs?: ReactNode; foot?: ReactNode }
 
-/** Left: a screen with the question, the editor and hints. Right: the desk, where results and answers arrive on paper. */
+/** Left: the question, the editor and hints. Right: results and answers, and nothing else. */
 export function ExerciseView({ ex, onSolved, tabs, foot }: Props) {
   const progress = useProgress();
   const main = exerciseState(progress, ex.id);
@@ -28,7 +28,7 @@ export function ExerciseView({ ex, onSolved, tabs, foot }: Props) {
   const [out, setOut] = useState<RunOutput | null>(null);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [busy, setBusy] = useState(false);
-  const [turn, setTurn] = useState(0); // counts runs, so each one gets its own response on the desk
+  const [turn, setTurn] = useState(0); // counts runs, so each one gets its own response
   const alive = useRef(true);
   const desk = useRef<HTMLDivElement>(null);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
@@ -57,7 +57,7 @@ export function ExerciseView({ ex, onSolved, tabs, foot }: Props) {
   const mood = busy ? 'busy' : !out ? 'idle' : jam ? 'jam' : passed ? 'right' : verdict ? 'wrong' : 'ran';
 
   return <div className={`ex ${mood}`}>
-    <section className="screen" aria-label="Question and code">
+    <section className="question" aria-label="Question and code">
       {tabs}
       <div className="ask">
         <h2>{ex.title}</h2>
@@ -77,11 +77,11 @@ export function ExerciseView({ ex, onSolved, tabs, foot }: Props) {
       {jam && <div className="jammed" key={turn}><OutputView out={out} /></div>}
       {!onSimilar && <div className="help">
         <div className="row">
-          {ex.hints && main.hints < 3 && <button className="btn note-btn" onClick={() => updateExercise(ex.id, (e) => ({ hints: e.hints + 1 }))}>Show hint {main.hints + 1} of 3</button>}
+          {ex.hints && main.hints < 3 && <button className="btn" onClick={() => updateExercise(ex.id, (e) => ({ hints: e.hints + 1 }))}>Show hint {main.hints + 1} of 3</button>}
           {!main.revealed && <button className="btn quiet-btn" disabled={left > 0} onClick={() => updateExercise(ex.id, () => ({ revealed: true }))}>Show solution</button>}
           {!main.revealed && left > 0 && !main.solved && <span className="quiet small">The solution opens after {left} more {left === 1 ? 'try' : 'tries'}.</span>}
         </div>
-        {main.hints > 0 && <div className="stickies">{ex.hints?.slice(0, main.hints).map((h, i) => <div className="hint" key={i}><strong>{['Nudge', 'Approach', 'Partial code'][i]}</strong><Markdown md={h} /></div>)}</div>}
+        {main.hints > 0 && <div className="hints">{ex.hints?.slice(0, main.hints).map((h, i) => <div className="hint" key={i}><strong>{['Nudge', 'Approach', 'Partial code'][i]}</strong><Markdown md={h} /></div>)}</div>}
       </div>}
       {!onSimilar && main.revealed && <div className="solution">
         <strong>One way to solve it</strong>
@@ -92,16 +92,16 @@ export function ExerciseView({ ex, onSolved, tabs, foot }: Props) {
       {onSimilar && <button className="btn quiet-btn" onClick={() => setOnSimilar(false)}>Back to the first question</button>}
       <Lookup ch={ch} />
     </section>
-    <section className="tray" aria-label="Results">
-      <div className="printer" aria-hidden="true"><i /></div>
+    <section className="results" aria-label="Results">
+      <div className="progress" aria-hidden="true" />
       <div className="out" ref={desk}>
         <div key={turn}>
-          {passed && <div className="panel good memo" role="status" data-testid="passed"><b className="stamp" aria-hidden="true">{ex.level === 'fix' ? 'Bug found' : 'Checks out'}</b><Markdown md={`**Correct.** ${ch.why ?? ''}`} /></div>}
-          {passed && !onSimilar && ex.says && <Says from={ex.says.from} mood={ex.level === 'fix' ? 'happy' : 'calm'}>{ex.says.text}</Says>}
+          {passed && <div className="panel good" role="status" data-testid="passed"><strong>{ex.level === 'fix' ? 'Bug found' : 'Correct'}</strong>{ch.why && <Markdown md={ch.why} />}</div>}
+          {passed && !onSimilar && ex.says && <Says from={ex.says.from}>{ex.says.text}</Says>}
           {verdict?.feedback && <FeedbackView fb={verdict.feedback} />}
-          {out && !jam && <OutputView out={out} paper={{ clip: onSimilar ? undefined : ex.clip, passed }} />}
-          {!out && lang !== 'choose' && <p className="empty">{busy ? '' : 'Your results print here.'}</p>}
-          {jam && <p className="empty">Nothing was printed. The message is under your code.</p>}
+          {out && !jam && <OutputView out={out} rows={{ clip: onSimilar ? undefined : ex.clip, passed }} />}
+          {!out && lang !== 'choose' && <p className="empty">{busy ? '' : 'Results appear here.'}</p>}
+          {jam && <p className="empty">No result. The message is under your code.</p>}
         </div>
       </div>
       {foot && <div className="row foot">{foot}</div>}

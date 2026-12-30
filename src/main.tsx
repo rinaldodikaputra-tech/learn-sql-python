@@ -21,7 +21,7 @@ function App() {
   const [path, setPath] = useState(route);
   const { settings } = useProgress();
   const sql = useSyncExternalStore(sqlStatus.subscribe, sqlStatus.get);
-  useEffect(() => { const f = () => { const to = route(); moveTo(() => { setPath(to); scrollTo(0, 0); }, to === 'today' ? 'out' : 'in'); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+  useEffect(() => { const f = () => { const to = route(); moveTo(() => { setPath(to); scrollTo(0, 0); }); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
   useEffect(() => { if (settings.theme === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = settings.theme; }, [settings.theme]);
   const [screen, arg] = path.split('/');
   // The desk and the cases are places of their own. The other screens still have the plain bar on top.
