@@ -94,6 +94,22 @@ await load(old(done(14, { c1: '2027-01-14' }), { sessions: { 15: { step: 1, item
 await page.getByTestId('score').waitFor();
 ok((await page.getByTestId('score').innerText()).startsWith('0 of 10'), 'when the time is up, the test is handed in by itself');
 
+// The last case, on the planned finish date
+await page.clock.setSystemTime(new Date('2027-03-19T02:00:00Z'));
+const rests = { c1: '2027-01-14', c2: '2027-01-29', c3: '2027-02-16', c4: '2027-03-03' };
+await load(old(done(45, rests), { sessions: { 46: { step: 3, board: 0, item: 0, briefed: true, startedAt: '2027-03-19T00:00:00Z', secondsLeft: 600, warmup: [] } } }), '#/session/46');
+await page.getByRole('button', { name: 'Write to Maya' }).click();
+await page.locator('textarea').last().fill('Send the reminder to new users.');
+await page.getByRole('button', { name: /^Send/ }).click();
+ok((await text()).includes('Keep 1 in 10 people'), 'the last case shows a model page to compare with');
+await page.getByRole('button', { name: 'Close the case', exact: true }).click();
+const end = await page.getByTestId('closed').innerText();
+ok(end.includes('Case 46 is closed') && end.includes('That was the last case') && end.includes('All 46 windows'), 'the last case closes the course', end);
+await page.getByRole('link', { name: 'Back to my desk' }).click();
+await page.getByRole('heading', { name: 'All 46 cases are closed' }).waitFor();
+ok((await text()).includes('Finished on Friday, 19 March 2027') && (await text()).includes('Thank you'), 'the desk shows the finish date and Maya\'s answer', await text());
+ok((await saved()).notes.some((n) => n.session === 46), 'the page is saved in the notes');
+
 ok(errors.length === 0, 'no page errors', errors.join(' | '));
 await browser.close();
 finish();

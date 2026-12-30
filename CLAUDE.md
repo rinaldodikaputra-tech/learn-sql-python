@@ -51,6 +51,7 @@ Working level is enough. Go deep on common tasks and skip rare topics.
 - Script mode (Free practice, Python tab) opens .py, CSV and Excel files from the laptop. They stay in the browser tab and are never uploaded. Keep the warning about real company and customer data.
 
 ## Story and data
+- Sessions 44-46 share one clean table, `experiment.csv` (622 people), made by the hidden `setup` code at the top of each file. It must stay the same as the solution of session 43.
 - The learner is a new analyst at Kancil, a fictional app. 2-3 sentences of story per session, building towards the capstone: should the deposit-reminder push go to every new user?
 - Colleagues so far: Maya (Growth), Bayu (Compliance), Sari (Finance), Dewi (Product), Tito (Data team).
 - Never use or ask for real company or customer data.

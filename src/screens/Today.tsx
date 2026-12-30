@@ -46,7 +46,7 @@ export function TodayScreen() {
         {justClosed ? <Says from={justClosed.story.from}>{justClosed.story.thanks ?? personOf(justClosed.story.from).thanks}</Says>
           : lesson && <Says from={lesson.story.from}>{personOf(lesson.story.from).hello}</Says>}
         <footer>
-          <p>Projected finish <strong data-testid="finish">{formatDate(plan.finish, true)}</strong></p>
+          <p>{next ? 'Projected finish' : 'Finished on'} <strong data-testid="finish">{formatDate(plan.finish, true)}</strong></p>
           {backupDue(s) && <p>{sessionsDone(s) - s.backedUpAt} cases since your last backup. <button className="link" onClick={exportBackup}>Export backup</button></p>}
         </footer>
       </div>

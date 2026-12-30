@@ -15,7 +15,7 @@ export function CurriculumScreen() {
     <section className="scene split-view cases">
       <div className="side">
         <header><h1>46 cases</h1>
-          <p>{done.length ? `${done.length} closed so far.` : 'Each case you close lights a window in the tower.'} If you miss a day, the dates move forward by themselves. <button className="link" onClick={() => document.getElementById('dates')?.scrollIntoView()}>Change my study dates</button></p></header>
+          <p>{done.length ? `${done.length} closed so far.` : 'Each case you close lights a window in the tower.'} {plan.next && 'If you miss a day, the dates move forward by themselves. '}<button className="link" onClick={() => document.getElementById('dates')?.scrollIntoView()}>Change my study dates</button></p></header>
         {curriculum.blocks.map((b) => <section key={b.id}><h2>{b.title}</h2><ol className="index">
           {curriculum.sessions.filter((x) => x.block === b.id).flatMap((x) => {
             const u = plan.units.find((p) => p.id === `s${x.id}`)!;

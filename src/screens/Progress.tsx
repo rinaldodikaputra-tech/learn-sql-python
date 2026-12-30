@@ -24,7 +24,7 @@ export function ProgressScreen() {
       <aside>
         <dl className="facts">
           <div><dt>Cases closed</dt><dd>{sessionsDone(s)} of 46</dd></div>
-          <div><dt>Projected finish</dt><dd>{formatDate(plan.finish, true)}</dd></div>
+          <div><dt>{plan.next ? 'Projected finish' : 'Finished on'}</dt><dd>{formatDate(plan.finish, true)}</dd></div>
           <div><dt>First plan</dt><dd>{formatDate(plan.originalFinish, true)}</dd></div>
         </dl>
         {tests.length > 0 && <section><h2>Tests</h2><dl className="facts">
