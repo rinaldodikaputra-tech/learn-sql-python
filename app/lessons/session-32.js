@@ -3,6 +3,7 @@
 lesson({
   id: 32, lang: 'python',
   title: 'Merging tables',
+  case: 'Two totals, one file',
   goal: 'join two tables in pandas, and let pandas stop you when the join would multiply rows.',
 
   files: {
@@ -21,6 +22,7 @@ lesson({
   story: {
     from: 'Sari', role: 'Finance',
     text: 'Two people sent me the deposit total. One says Rp3.66 billion, the other says Rp4.15 billion, and both used the same file. Which one is right, and how do I stop this from happening again?',
+    thanks: 'I have sent your three sentences to both of them. The script with the check is the only one we use now.',
   },
 
   learn: [
@@ -143,6 +145,7 @@ result`,
       similar: { prompt: 'Find the instruments that nobody has traded. Save [[instrument_id]] and [[ticker]] as [[result]]. (Perhaps there are very few.)', starter: 'import pandas as pd\ninstruments = pd.read_csv("instruments.csv")\ntrades = pd.read_csv("trades.csv")\n', solution: 'import pandas as pd\ninstruments = pd.read_csv("instruments.csv")\ntrades = pd.read_csv("trades.csv")\nresult = instruments[~instruments["instrument_id"].isin(trades["instrument_id"])][["instrument_id", "ticker"]]', table: 'result', why: 'The old listing of KOPI is not active any more. Checks like this find such rows.', wrong: [{ code: 'import pandas as pd\ninstruments = pd.read_csv("instruments.csv")\ntrades = pd.read_csv("trades.csv")\nresult = instruments[instruments["instrument_id"].isin(trades["instrument_id"])][["instrument_id", "ticker"]]', note: 'the ones that were traded' }] } },
 
     { id: 's32-e3', skill: 'pandasmerge', level: 'fix', title: 'Rp4.15 billion',
+      says: { from: 'Tito', text: 'One small word, validate, and this would have stopped on the first day.' },
       prompt: `This is the script behind the higher number. It wants the total of deposits from users who have sent an identity check, but the result is too high.
 
 Add [[validate="many_to_one"]] to see the problem. Then fix the script, so that every deposit counts once. Save the sum as [[total]].`,
@@ -194,6 +197,7 @@ result`,
 
   apply: {
     exercise: { id: 's32-a1', skill: 'pandasmerge', level: 'independent', title: 'Fees by market',
+      says: { from: 'Sari', text: 'Fees by market, and the total still matches. That is how I like it.' },
       prompt: `Sari wants the trade fees for each [[market]] and [[asset_type]], without test accounts.
 
 - Merge [[trades]] with [[instruments]], and check that the key is unique.

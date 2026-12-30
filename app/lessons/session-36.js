@@ -3,6 +3,7 @@
 lesson({
   id: 36, lang: 'python',
   title: 'Messy CSV and Excel files',
+  case: 'A morning of copy and paste',
   goal: 'load files that people made by hand, and turn them into a table that you can trust.',
 
   files: {
@@ -50,6 +51,7 @@ wb.save("partner_report.xlsx")`,
   story: {
     from: 'Sari', role: 'Finance',
     text: 'The bank sends a CSV file, and our partners send an Excel file with a nice cover page. Nice for people, not for you. Every month I spend a morning on copying them into one sheet.',
+    thanks: 'The partners said yes to your rules. One of them even said thank you.',
   },
 
   learn: [
@@ -180,6 +182,7 @@ mar`,
       similar: { prompt: 'Save the names of all the sheets as the list [[names]]. Then load the sheet [[Feb]] without its total row as [[feb]].', starter: 'import pandas as pd\n', solution: 'import pandas as pd\nnames = pd.ExcelFile("partner_report.xlsx").sheet_names\nfeb = pd.read_excel("partner_report.xlsx", sheet_name="Feb", header=2)\nfeb = feb[feb["Partner"] != "Total"]', table: 'feb', tests: 'check("names", list(names), ["Cover", "Feb", "Mar"])', why: 'Without sheet_name, pandas reads the first sheet, and that is only the cover.', wrong: [{ code: 'import pandas as pd\nnames = pd.ExcelFile("partner_report.xlsx").sheet_names\nfeb = pd.read_excel("partner_report.xlsx", sheet_name="Feb", header=2)', note: 'the total row is still there' }] } },
 
     { id: 's36-e3', skill: 'files', level: 'fix', title: 'Twice as much money',
+      says: { from: 'Sari', text: 'The total row was counted as a payment? I would never have looked there.' },
       prompt: `This script adds up [[bank.csv]]. The result should be Rp3,543,500.50, the total that the bank printed at the bottom, but the script says Rp7,087,001.
 
 Also, the first date became **2 January** and not 1 February. Fix both. Keep the names [[bank]] and [[total]].`,
@@ -236,6 +239,7 @@ both`,
 
   apply: {
     exercise: { id: 's36-a1', skill: 'files', level: 'independent', title: "Sari's free morning",
+      says: { from: 'Sari', text: 'Three match and one needs a phone call. My morning is free again.' },
       prompt: `Compare the payouts in the partner's **CSV** ([[partner.csv]]) with the sheet **Mar** in the **Excel** file.
 
 - Merge both on the partner name. Keep every partner from the Excel file.
@@ -266,6 +270,7 @@ check("Its columns", list(pd.read_excel("check_mar.xlsx").columns) if os.path.ex
       wrong: [{ code: 'import pandas as pd\ncsv_file = pd.read_csv("partner.csv", sep=";", skiprows=1, thousands=".")\nexcel = pd.read_excel("partner_report.xlsx", sheet_name="Mar", header=2)\nboth = excel.merge(csv_file, left_on="Partner", right_on="name")\nboth["same"] = both["payout"] == both["Payout"]\nresult = both[["Partner", "payout", "Payout", "same"]]\nresult.to_excel("check_mar.xlsx", index=False)', note: 'an inner merge hides the missing partner' }],
       similar: { prompt: 'From [[bank.csv]], keep only the deposits (the text in [[Keterangan]] starts with "Setoran": [[.str.startswith("Setoran")]]). Save [[Tanggal]] as a real date, [[Keterangan]] and [[Jumlah]] as [[result]], and write it to [[setoran.csv]] without the row numbers.', starter: 'import pandas as pd\n', solution: 'import pandas as pd\nbank = pd.read_csv("bank.csv", sep=";", skiprows=3, thousands=".", decimal=",")\nbank = bank[bank["Tanggal"] != "Total"]\nresult = bank[bank["Keterangan"].str.startswith("Setoran")].copy()\nresult["Tanggal"] = pd.to_datetime(result["Tanggal"], format="%d/%m/%Y")\nresult.to_csv("setoran.csv", index=False)', table: 'result', tests: 'import os\ncheck("The file setoran.csv exists", os.path.exists("setoran.csv"), True)', why: 'Remove the total row first: its description is empty, and a filter on an empty value stops with an error.', wrong: [{ code: 'import pandas as pd\nbank = pd.read_csv("bank.csv", sep=";", skiprows=3, thousands=".", decimal=",")\nresult = bank[bank["Tanggal"] != "Total"].copy()\nresult["Tanggal"] = pd.to_datetime(result["Tanggal"], format="%d/%m/%Y")\nresult.to_csv("setoran.csv", index=False)', note: 'the bank fee is included' }] } },
     explain: {
+      to: 'the partners',
       prompt: `Write a short message to the partners: how should they send the file, so that a script can read it? Give 3 or 4 simple rules, and say why.`,
       model: `Please send the data as one simple table: the column names in the first row, one partner per row, and no total at the bottom. Please write dates as 2026-03-15 and numbers without dots or commas for thousands. Keep the column names and the sheet names the same every month. Then our script can read the file directly, and nobody has to copy numbers by hand, which is where mistakes happen.` },
   },

@@ -3,11 +3,13 @@
 lesson({
   id: 18,
   title: 'Reading a schema',
+  case: 'Tables without a guide',
   goal: 'find the right table in a database you do not know, check it, and avoid expensive queries.',
 
   story: {
     from: 'Tito', role: 'Data team',
     text: 'Maya says you will look into the deposit reminder. I can give you access to the experiment tables, but I have no time to explain them. Can you find your own way around, without a query that reads the whole database?',
+    thanks: 'Good description. I will put it next to the table, and the next new colleague will not have to guess.',
   },
 
   learn: [
@@ -104,6 +106,7 @@ Which tables do you need? Tick all of them, and no others. Use "Look up a table"
       similar: { prompt: 'Does an empty [[reviewed_at]] in [[kyc]] always mean "pending"? In one row, for checks without a review time, show [[not_reviewed]] (how many there are) and [[pending]] (how many of them have status pending).', starter: '', solution: "SELECT COUNT(*) AS not_reviewed, SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending FROM kyc WHERE reviewed_at IS NULL", why: 'The numbers are equal, so this column keeps its promise.', wrong: [{ code: "SELECT COUNT(*) AS not_reviewed, SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending FROM kyc", note: 'all checks' }] } },
 
     { id: 's18-e5', skill: 'schema', level: 'fix', title: 'The expensive query',
+      says: { from: 'Tito', text: 'Thank you. I pay attention to that bill, and most people never think about it.' },
       prompt: `A colleague needs the fees of all trades **from 1 December 2026** on. They read the whole table, take the first 1,000 rows, and plan to do the rest in a spreadsheet.
 
 The result is wrong as well as expensive. Rewrite it so that it returns only [[trade_id]] and [[fee_idr]], only for trades from 1 December on, and **all** of them.`,
@@ -131,6 +134,7 @@ Which changes make it read **less** data? Tick all.`,
 
   apply: {
     exercise: { id: 's18-a1', skill: 'schema', level: 'independent', title: 'Get to know the experiment table',
+      says: { from: 'Tito', text: 'You found the 10 people who are in both groups. I hoped that you would.' },
       prompt: `Now check the table that you will need for the deposit reminder. For each [[experiment_id]] in [[experiment_assignments]], show:
 
 - [[assignments]]: the number of rows
@@ -145,6 +149,7 @@ What do you notice about experiment 2?`,
       wrong: [{ code: 'SELECT experiment_id, COUNT(*) AS assignments, COUNT(user_id) AS users, MIN(assigned_at) AS first_day, MAX(assigned_at) AS last_day FROM experiment_assignments GROUP BY experiment_id', note: 'rows counted twice, not different users' }],
       similar: { prompt: 'Do the same check for [[push_sends]]: for each [[campaign_id]], show [[sends]], [[users]], and the first and last [[sent_at]] as [[first_sent]] and [[last_sent]].', starter: '', solution: 'SELECT campaign_id, COUNT(*) AS sends, COUNT(DISTINCT user_id) AS users, MIN(sent_at) AS first_sent, MAX(sent_at) AS last_sent FROM push_sends GROUP BY campaign_id', why: 'Campaign 6 has more sends than users, so some people got it twice.', wrong: [{ code: 'SELECT campaign_id, COUNT(*) AS sends, COUNT(user_id) AS users, MIN(sent_at) AS first_sent, MAX(sent_at) AS last_sent FROM push_sends GROUP BY campaign_id', note: 'not different users' }] } },
     explain: {
+      to: 'a new colleague',
       prompt: `Describe the table [[experiment_assignments]] to a new colleague in 3 or 4 sentences. What is one row? What is in it? What should they watch out for?`,
       model: `One row says that one user was put into one variant of one experiment, and when. It has two experiments: the short sign-up form in March and April, and the deposit reminder from August to October. You can join it to the other tables with user_id. Watch out: in experiment 2, 10 users are in both variants, so do not count rows as people, and decide what to do with these users before you compare the groups.` },
   },

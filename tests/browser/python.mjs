@@ -59,7 +59,7 @@ await load(done(35, c2), '#/playground');
 await page.getByRole('tab', { name: 'Python' }).click();
 await page.getByTestId('open-files').setInputFiles([p('sales.csv'), p('report.py')]);
 await page.getByRole('button', { name: 'Replace' }).click();
-const run = () => page.locator('.work').getByRole('button', { name: 'Run', exact: true }).click();
+const run = () => page.locator('.question').getByRole('button', { name: 'Run', exact: true }).click();
 await run(); await page.getByText('Total: 350').waitFor(); ok(true, 'a script from the laptop runs with a CSV from the laptop');
 let [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save to my laptop' }).click()]);
 await file.saveAs(p('out.xlsx')); ok(file.suggestedFilename() === 'out.xlsx' && readFileSync(p('out.xlsx')).subarray(0, 2).toString() === 'PK', 'the Excel file it wrote can be saved');
@@ -77,8 +77,8 @@ rmSync(dir, { recursive: true });
 for (const [n, before, extra] of [[3, 30, c2], [4, 40, { ...c2, c3: '2027-02-16' }]]) {
   await load(done(before, extra), `#/catchup/${n}`, { targets: { pandas: 2 } });
   await page.getByRole('button', { name: 'Mark this day as done' }).waitFor();
-  const t = await text(); ok(t.includes('Practice for your weaker topics') && await page.getByLabel('Python editor').count() > 0, `catch-up day ${n} practises the weak Python topic`);
-  await page.getByRole('button', { name: 'Mark this day as done' }).click(); ok((await text()).includes('Next up:'), `catch-up day ${n} can be finished`);
+  const t = await text(); await page.getByRole('button', { name: 'Practise weaker topics' }).click(); await page.getByLabel('Python editor').waitFor(); ok(t.includes('Practice for your weaker topics'), `catch-up day ${n} practises the weak Python topic`);
+  await page.getByRole('button', { name: 'Overview' }).click(); await page.getByRole('button', { name: 'Mark this day as done' }).click(); await page.getByText('Done for today').waitFor(); ok((await text()).includes('Next up:'), `catch-up day ${n} can be finished`);
 }
 ok(errors.length === 0, 'no page errors', errors.join(' | '));
 await browser.close();

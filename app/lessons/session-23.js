@@ -3,11 +3,13 @@
 lesson({
   id: 23, lang: 'python',
   title: 'Conditions',
+  case: 'Which deposits need Bayu?',
   goal: 'let your code decide what to do, and put the checks in the right order.',
 
   story: {
     from: 'Bayu', role: 'Compliance',
     text: 'I must look at large deposits, and at every deposit from a new account. Today I read all of them, which takes hours. Can your script sort them, so that I only read the ones that matter?',
+    thanks: 'I tested three amounts on the border myself. All of them were right. I will use it.',
   },
 
   learn: [
@@ -147,6 +149,7 @@ for amount in amounts:
       similar: { prompt: 'Make a list [[parts]] with "morning" for hours below 12, "afternoon" for 12 to 17, and "evening" from 18.', starter: 'hours = [9, 12, 17, 18, 23]\nparts = []\n', solution: 'hours = [9, 12, 17, 18, 23]\nparts = []\nfor h in hours:\n    if h < 12:\n        parts.append("morning")\n    elif h < 18:\n        parts.append("afternoon")\n    else:\n        parts.append("evening")', tests: 'check("parts", parts, ["morning", "afternoon", "afternoon", "evening", "evening"])', why: 'Test the borders: 12, 17 and 18.', wrong: [{ code: 'hours = [9, 12, 17, 18, 23]\nparts = []\nfor h in hours:\n    if h < 12:\n        parts.append("morning")\n    elif h < 17:\n        parts.append("afternoon")\n    else:\n        parts.append("evening")', note: '17 is in the evening' }] } },
 
     { id: 's23-e4', skill: 'pybasics', level: 'fix', title: 'Nobody is ever "high"',
+      says: { from: 'Bayu', text: 'It ran without an error and would have missed the serious cases. This is why I check everything.' },
       prompt: `Bayu's levels are: "high" from 50,000,000, "medium" from 10,000,000, otherwise "low". In the result, 75 million is only "medium". Fix it.`,
       starter: `amounts = [75000000, 20000000, 400000]
 levels = []
@@ -218,6 +221,7 @@ check("not approved", _try(False, False, 5), False)`, why: 'approved is already 
 
   apply: {
     exercise: { id: 's23-a1', skill: 'pybasics', level: 'independent', title: "Bayu's reading list",
+      says: { from: 'Bayu', text: 'Three instead of five. With a full list, that is a free afternoon.' },
       prompt: `Each deposit has an amount and the age of the account in days. Bayu's rules, with "high" first:
 
 - **high**: 50,000,000 or more

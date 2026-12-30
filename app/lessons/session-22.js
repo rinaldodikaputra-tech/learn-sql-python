@@ -3,11 +3,13 @@
 lesson({
   id: 22, lang: 'python',
   title: 'Lists and loops',
+  case: 'Forty rows by hand',
   goal: 'keep many values in one list, and do something with each of them.',
 
   story: {
     from: 'Sari', role: 'Finance',
     text: 'Your Monday message is great. Now I have a list of deposits from the bank, and I need the fee for each one, plus the total. Last month I did this by hand for 40 rows, and I made two mistakes.',
+    thanks: '"Fill it down the whole column." That I understand. Please keep the list, I will send you the next one on Friday.',
   },
 
   learn: [
@@ -151,6 +153,7 @@ check("The old list has not changed", thousands, [500, 1250, 75, 3000])`,
       similar: { prompt: 'Make a list [[labels]] with "Q1", "Q2", "Q3" and "Q4" from the list of numbers.', starter: 'numbers = [1, 2, 3, 4]\nlabels = []\n', solution: 'numbers = [1, 2, 3, 4]\nlabels = []\nfor n in numbers:\n    labels.append(f"Q{n}")', tests: 'check("labels", labels, ["Q1", "Q2", "Q3", "Q4"])', why: 'An f-string can be saved like any other text.', wrong: [{ code: 'numbers = [1, 2, 3, 4]\nlabels = []\nfor n in numbers:\n    labels.append("Qn")', note: 'the letter n, not its value' }] } },
 
     { id: 's22-e5', skill: 'pybasics', level: 'fix', title: 'One month is missing',
+      says: { from: 'Tito', text: 'Everybody makes this mistake, for a whole career. The first and the last item, always.' },
       prompt: `This should calculate the change from each month to the next. [[range(1, 5)]] gives the numbers 1, 2, 3, 4, and [[i]] is used as a position.
 
 But the result starts at the wrong place and has only two changes instead of three. Run it, compare with the list, and fix it.
@@ -198,6 +201,7 @@ for place, channel in enumerate(channels, start=1):
 
   apply: {
     exercise: { id: 's22-a1', skill: 'pybasics', level: 'independent', title: "Sari's 40 rows",
+      says: { from: 'Sari', text: 'Forty fees and the total, without a mistake. Last month this took me an hour.' },
       prompt: `Here is a short version of Sari's bank list. The fee is 0.15% of each deposit.
 
 - Print one line per deposit: [[Rp2,500,000 -> fee Rp3,750]]

@@ -3,11 +3,13 @@
 lesson({
   id: 8,
   title: 'Dates and Jakarta time',
+  case: 'Rp600,000 apart',
   goal: 'group by day and month, and put every event on the right day in Jakarta.',
 
   story: {
     from: 'Sari', role: 'Finance',
     text: 'For 5 November, our report shows Rp16,000,000 in deposits. The bank says Rp16,600,000 for the same day. The bank uses Jakarta time. Who is right?',
+    thanks: 'It matches the bank to the rupiah. I will write "Jakarta time" at the top of the report, so nobody has to ask again.',
   },
 
   learn: [
@@ -83,6 +85,7 @@ Do not write [[BETWEEN '2026-06-01' AND '2026-06-30']]. A day without a time mea
       similar: { prompt: 'Trades are stored in Jakarta time. For the trades of **user 15**, show [[trade_id]] and a column called [[utc_time]] with the same moment in UTC.', starter: '', checkNames: true, solution: 'SELECT trade_id, traded_at - INTERVAL 7 HOUR AS utc_time FROM trades WHERE user_id = 15', why: 'Going the other way, you take 7 hours off.', wrong: [{ code: 'SELECT trade_id, traded_at + INTERVAL 7 HOUR AS utc_time FROM trades WHERE user_id = 15', note: 'wrong direction' }] } },
 
     { id: 's8-e3', skill: 'dates', level: 'fix', title: 'Deposits on the wrong day',
+      says: { from: 'Tito', text: 'Three came in and one went out. That is why two wrong days can look so normal.' },
       prompt: `This should list the deposits of **5 November in Jakarta**. It returns 11 rows, but the bank has 13.
 
 Fix it. Keep showing the original [[created_at]].`,
@@ -126,6 +129,7 @@ Fix it. Keep showing the original [[created_at]].`,
 
   apply: {
     exercise: { id: 's8-a1', skill: 'dates', level: 'independent', title: "The report that matches the bank",
+      says: { from: 'Sari', text: 'Rp16,600,000 on 5 November, the same as the bank. At last.' },
       prompt: `Build Sari's daily report for **2 to 8 November 2026 in Jakarta time**: [[day]], [[deposits]] and [[total_idr]], sorted by day.
 
 Include only **completed rupiah** deposits, without the 999,999,999 test deposits.`,

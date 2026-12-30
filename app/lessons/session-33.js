@@ -3,6 +3,7 @@
 lesson({
   id: 33, lang: 'python',
   title: 'Dates in pandas',
+  case: 'Seven hours in the way',
   goal: 'turn text into dates, change the timezone, and make weekly and monthly totals.',
 
   files: { 'mini.csv': `id,created_at,amount
@@ -14,6 +15,7 @@ lesson({
   story: {
     from: 'Dewi', role: 'Product',
     text: 'I want to know how long it takes from the first deposit to the first trade. Somebody gave me a list, and seven hours keep getting in the way. You solved this in SQL once. Can you do it in Python?',
+    thanks: 'Now I look for the gap in every list of times. Thank you, this was bothering me for weeks.',
   },
 
   learn: [
@@ -129,6 +131,7 @@ result`,
       similar: { prompt: 'The column [[traded_at]] is **already in Jakarta time**. Count the trades of each month. Save [[month]] and [[trades]] as [[result]].', starter: 'import pandas as pd\ntrades = pd.read_csv("trades.csv")\n', solution: 'import pandas as pd\ntrades = pd.read_csv("trades.csv")\ntrades["month"] = pd.to_datetime(trades["traded_at"]).dt.strftime("%Y-%m")\nresult = trades.groupby("month", as_index=False).agg(trades=("trade_id", "size"))', table: 'result', why: 'Before you convert, always ask which timezone the column is in.', wrong: [{ code: 'import pandas as pd\ntrades = pd.read_csv("trades.csv")\nlocal = pd.to_datetime(trades["traded_at"]).dt.tz_localize("UTC").dt.tz_convert("Asia/Jakarta")\ntrades["month"] = local.dt.strftime("%Y-%m")\nresult = trades.groupby("month", as_index=False).agg(trades=("trade_id", "size"))', note: 'converted twice' }] } },
 
     { id: 's33-e3', skill: 'dates', level: 'fix', title: 'Trades before deposits?',
+      says: { from: 'Tito', text: 'Nobody trades before they have money. When the data says so, look at the clock first.' },
       prompt: `Dewi's list has the hours between the first completed deposit and the first trade. But [[created_at]] is in **UTC**, and [[traded_at]] is in **Jakarta time**, so every value is wrong.
 
 Fix the script: put the deposit times into Jakarta time first. Keep the names.`,
@@ -205,6 +208,7 @@ result`,
 
   apply: {
     exercise: { id: 's33-a1', skill: 'dates', level: 'independent', title: 'Who trades within a day?',
+      says: { from: 'Dewi', text: 'So the quick ones really are quick. Good, then the first day matters most.' },
       prompt: `Dewi's real question: of the users with a completed deposit **and** a later or equal first trade, how many made that first trade **within 24 hours** of their first completed deposit?
 
 - Deposit times are in UTC, trade times are in Jakarta time.

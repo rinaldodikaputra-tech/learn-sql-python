@@ -15,7 +15,7 @@ Keep the whole folder together. `index.html` does not work on its own.
 3. If your progress is not there, choose **Import backup** and pick your file.
 
 ## Run your own scripts
-In **Playground**, choose **Python** and then **Open files**. You can open a script (.py), a CSV or an Excel file, run it, and save the result to your laptop. The files stay in the browser tab and are not uploaded. Use made-up or public data only.
+In **Free practice**, choose **Python** and then **Open files**. You can open a script (.py), a CSV or an Excel file, run it, and save the result to your laptop. The files stay in the browser tab and are not uploaded. Use made-up or public data only.
 
 ## Edit a lesson
 Lessons are in `app/lessons`, one file per session. Open one in Notepad, change the text between the quotes, save, and refresh the app. If something is wrong with the file, only that session shows a message.

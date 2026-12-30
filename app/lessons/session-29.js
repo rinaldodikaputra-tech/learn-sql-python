@@ -3,6 +3,7 @@
 lesson({
   id: 29, lang: 'python',
   title: 'Cleaning data',
+  case: 'Three times Jakarta',
   goal: 'find and fix missing values, wrong types, untidy text and duplicates, and say what you changed.',
 
   files: {
@@ -24,6 +25,7 @@ PAY-4,150000,e_wallet
   story: {
     from: 'Maya', role: 'Growth',
     text: 'I sent a report with "Jakarta" in it three times, and the CEO noticed. Please make me a clean table before I send the next one, and tell me what you changed.',
+    thanks: 'One Jakarta! And your note explains what changed, so I can answer when the CEO asks.',
   },
 
   learn: [
@@ -146,6 +148,7 @@ result`,
       similar: { prompt: 'Make the column [[device]] in capital letters ([[.str.upper()]]), and save the count for each device as [[result]].', starter: 'import pandas as pd\nusers = pd.read_csv("users.csv")\n', solution: 'import pandas as pd\nusers = pd.read_csv("users.csv")\nusers["device"] = users["device"].str.upper()\nresult = users["device"].value_counts()', table: 'result', why: 'Every text tool of Python also works on a whole column, with .str in front.', wrong: [{ code: 'import pandas as pd\nusers = pd.read_csv("users.csv")\nresult = users["device"].value_counts()', note: 'not in capital letters' }] } },
 
     { id: 's29-e3', skill: 'pandas', level: 'fix', title: 'Zero is not "unknown"',
+      says: { from: 'Sari', text: 'A missing fee is not a free trade. Thank you for not writing 0 in my books.' },
       prompt: `Sari wants the average trade fee. A colleague "cleaned" the missing fees with 0, and now the average is too low.
 
 Fix it. [[avg_fee]] should be the average of the **known** fees, and [[missing]] the number of trades without a fee.`,
@@ -216,6 +219,7 @@ result`,
 
   apply: {
     exercise: { id: 's29-a1', skill: 'pandas', level: 'independent', title: 'A clean deposits table',
+      says: { from: 'Maya', text: 'One row for each payment and no strange spellings. I am sending this one without fear.' },
       prompt: `Make a clean table that everybody can use. From [[deposits.csv]]:
 
 - keep one row for each [[reference]], the one that was loaded **first** ([[loaded_at]])
@@ -243,6 +247,7 @@ clean.head()`,
       wrong: [{ code: 'import pandas as pd\ndeposits = pd.read_csv("deposits.csv")\nclean = deposits[(deposits["status"] == "completed") & (deposits["currency"] == "IDR") & (deposits["amount"] != 999999999)]\nclean = clean[["reference", "user_id", "amount", "method"]]\nclean["method"] = clean["method"].fillna("unknown")\nprint(f"{len(clean):,} rows, Rp{clean[\'amount\'].sum():,}")', note: 'the repeated payments are still there' }, { code: 'import pandas as pd\ndeposits = pd.read_csv("deposits.csv")\ndeposits = deposits.dropna(subset=["method"]).drop_duplicates("reference")\nclean = deposits[(deposits["status"] == "completed") & (deposits["currency"] == "IDR") & (deposits["amount"] != 999999999)]\nclean = clean[["reference", "user_id", "amount", "method"]]\nprint(f"{len(clean):,} rows, Rp{clean[\'amount\'].sum():,}")', note: 'throws away deposits without a method' }],
       similar: { prompt: 'Make a clean users table as [[clean]]: no emails that end in "@kancil.test" ([[users["email"].str.endswith("@kancil.test")]] finds them), tidy [[city]] names, and "unknown" for a missing [[signup_channel]]. Keep [[user_id]], [[city]] and [[signup_channel]].', starter: 'import pandas as pd\nusers = pd.read_csv("users.csv")\n', solution: 'import pandas as pd\nusers = pd.read_csv("users.csv")\nclean = users[~users["email"].str.endswith("@kancil.test")]\nclean = clean[["user_id", "city", "signup_channel"]]\nclean["city"] = clean["city"].str.strip().str.title()\nclean["signup_channel"] = clean["signup_channel"].fillna("unknown")', table: 'clean', why: 'The sign ~ turns True into False, so you keep everybody else.', wrong: [{ code: 'import pandas as pd\nusers = pd.read_csv("users.csv")\nclean = users[~users["is_test"]]\nclean = clean[["user_id", "city", "signup_channel"]]\nclean["city"] = clean["city"].str.strip().str.title()\nclean["signup_channel"] = clean["signup_channel"].fillna("unknown")', note: 'is_test misses some test accounts' }] } },
     explain: {
+      to: 'the reader',
       prompt: `Write the note that goes with your clean deposits table: what did you remove, what did you change, and why? Use 3 short sentences.`,
       model: `I kept one row for each payment reference, because 39 payments were recorded twice. The table has only completed deposits in rupiah, and I left out the Rp999,999,999 deposits of test accounts. Some deposits have no payment method, so I show them as "unknown" and did not remove them, because the money did arrive.` },
   },

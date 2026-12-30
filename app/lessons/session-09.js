@@ -3,11 +3,13 @@
 lesson({
   id: 9,
   title: 'Joining two tables',
+  case: 'Nobody left to remind',
   goal: 'combine two tables, and choose whether rows without a match stay or go.',
 
   story: {
     from: 'Maya', role: 'Growth',
     text: 'I want to remind people who signed up but never made a deposit. I asked for "users with their deposits", and everyone on the list has already deposited. Where are the people I am looking for?',
+    thanks: 'Oh, I asked for the wrong list! Now I have the people I was looking for, and I can plan the reminder.',
   },
 
   learn: [
@@ -108,6 +110,7 @@ LEFT JOIN deposits AS d
       similar: { prompt: 'For each [[market]] (ID or US), show the number of [[trades]] and the total [[fee_idr]] as [[total_fees]].', starter: '', solution: 'SELECT i.market, COUNT(*) AS trades, SUM(t.fee_idr) AS total_fees FROM trades AS t JOIN instruments AS i ON i.instrument_id = t.instrument_id GROUP BY i.market', why: 'Join to get the label, then group by it.', wrong: [{ code: 'SELECT i.market, COUNT(*) AS trades, AVG(t.fee_idr) AS total_fees FROM trades AS t JOIN instruments AS i ON i.instrument_id = t.instrument_id GROUP BY i.market', note: 'average instead of total' }] } },
 
     { id: 's9-e5', skill: 'joins', level: 'fix', title: 'The people who are not on the list',
+      says: { from: 'Tito', text: 'Good. The people who did nothing are often the most interesting ones, and a normal join hides them.' },
       prompt: `This should show every user from [[partner]] with their number of deposits, **including users with 0**. The zeros are missing. Fix it.`,
       starter: "SELECT u.user_id, COUNT(*) AS deposits\nFROM users AS u\nJOIN deposits AS d ON d.user_id = u.user_id\nWHERE u.signup_channel = 'partner'\nGROUP BY u.user_id",
       solution: "SELECT u.user_id, COUNT(d.deposit_id) AS deposits\nFROM users AS u\nLEFT JOIN deposits AS d ON d.user_id = u.user_id\nWHERE u.signup_channel = 'partner'\nGROUP BY u.user_id",
@@ -128,6 +131,7 @@ LEFT JOIN deposits AS d
 
   apply: {
     exercise: { id: 's9-a1', skill: 'joins', level: 'independent', title: 'Which channel brings depositors?',
+      says: { from: 'Maya', text: 'I pay for the two channels that do worst? I need to sit down for a moment.' },
       prompt: `For each [[signup_channel]], show:
 
 - [[users]]: all users from that channel

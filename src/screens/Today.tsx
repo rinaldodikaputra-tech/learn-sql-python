@@ -1,14 +1,13 @@
 // Today is the learner's place at the window on floor 23: the next case on one side, Jakarta on the other.
 import { clock } from '../components/Timer.tsx';
+import { PLACES } from '../components/TopBar.tsx';
 import { caseName, curriculum, lessons } from '../lessons.ts';
 import { buildPlan, formatDate, localToday } from '../schedule/schedule.ts';
-import { backupDue, exportBackup, markDone, sessionsDone, sessionState, useProgress } from '../store.ts';
+import { backupDue, exportBackup, markDone, doneCases, sessionsDone, sessionState, useProgress } from '../store.ts';
 import { CityWindow } from '../world/City.tsx';
 import { personOf, Says } from '../world/People.tsx';
 import { lightAt, useNow } from '../world/time.ts';
-import { doneCases } from './Session.tsx';
 
-const LINKS = [['curriculum', 'Cases'], ['playground', 'Free practice'], ['notes', 'Notes'], ['progress', 'Progress']] as const;
 const short = (d: string) => formatDate(d, true).replace(/ \d{4}$/, '');
 
 export function TodayScreen() {
@@ -28,7 +27,7 @@ export function TodayScreen() {
   return <main className="world" data-time={light}>
     <section className="scene split-view full desk">
       <div className="side">
-        <nav className="places" aria-label="Main"><strong>Kancil</strong>{LINKS.map(([id, name]) => <a key={id} href={`#/${id}`}>{name}</a>)}</nav>
+        <nav className="places" aria-label="Main"><strong>Kancil</strong>{PLACES.map(([id, name]) => <a key={id} href={`#/${id}`}>{name}</a>)}</nav>
         <div className="case">
           {!next && <><h1>All 46 cases are closed</h1><p>Free practice and your notes stay here whenever you need them.</p></>}
           {next && n && entry && <>

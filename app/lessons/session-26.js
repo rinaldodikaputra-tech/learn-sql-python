@@ -3,11 +3,13 @@
 lesson({
   id: 26, lang: 'python',
   title: 'Functions',
+  case: 'One rule, five scripts',
   goal: 'give a calculation a name, use it many times, and test it.',
 
   story: {
     from: 'Sari', role: 'Finance',
     text: 'I found the fee rule in five different scripts, and one of them is wrong. Can we write it once, check it properly, and let everybody use the same one?',
+    thanks: 'I calculated three trades by hand, and your function gave the same fees. You may delete the other five.',
   },
 
   learn: [
@@ -121,6 +123,7 @@ check("percent(3, 0)", percent(3, 0), None)`,
       similar: { prompt: 'Write [[growth(old, new)]]. It returns the change in percent of the old value: growth(200, 250) is 25.0. If [[old]] is 0, return None.', starter: '', solution: 'def growth(old, new):\n    if old == 0:\n        return None\n    return 100 * (new - old) / old', tests: 'check("growth(200, 250)", growth(200, 250), 25)\ncheck("growth(100, 80)", growth(100, 80), -20)\ncheck("growth(0, 10)", growth(0, 10), None)', why: 'The brackets matter: first the difference, then the division.', wrong: [{ code: 'def growth(old, new):\n    if old == 0:\n        return None\n    return 100 * (new - old) / new', note: 'divided by the new value' }] } },
 
     { id: 's26-e3', skill: 'pyfunctions', level: 'fix', title: 'It prints, but the total fails',
+      says: { from: 'Tito', text: 'Printing is showing, returning is giving. When that is clear, functions are easy.' },
       prompt: `This script shows the right fee and then stops. Run it, read the error, and fix the **function**. [[total]] should be 9750.`,
       starter: `def fee(value):
     print(value * 0.0015)
@@ -192,6 +195,7 @@ check("another list", completed_total([{"amount": 5, "status": "pending"}, {"amo
 
   apply: {
     exercise: { id: 's26-a1', skill: 'pyfunctions', level: 'independent', title: "Sari's fee rule, once and for all",
+      says: { from: 'Sari', text: 'One rule, in one place. If the fee changes, I know who to ask.' },
       prompt: `The official rule for the trade fee:
 
 - Buying costs 0.15% of the value, selling costs 0.25%.

@@ -3,11 +3,13 @@
 lesson({
   id: 14,
   title: 'Running totals and changes',
+  case: 'The line that only goes up',
   goal: 'show how a number grows, compare each month with the one before, and smooth out noise.',
 
   story: {
     from: 'Sari', role: 'Finance',
     text: 'The board wants to see the year month by month: what came in, the total so far, and the change from the month before. In a spreadsheet I would drag a formula down. Can SQL do that?',
+    thanks: 'The board now sees both columns, the total and the change. The discussion got better in five minutes.',
   },
 
   learn: [
@@ -109,6 +111,7 @@ AVG(deposits) OVER (
       similar: { prompt: 'For sign-ups in Jakarta time, show [[month]], [[users]] and [[average_2]]: the average of this month and the **one month before**, rounded to 1 decimal. Sort by month.', starter: '', ordered: true, solution: "WITH monthly AS (SELECT DATE_TRUNC('month', signed_up_at + INTERVAL 7 HOUR) AS month, COUNT(*) AS users FROM users GROUP BY month) SELECT month, users, ROUND(AVG(users) OVER (ORDER BY month ROWS BETWEEN 1 PRECEDING AND CURRENT ROW), 1) AS average_2 FROM monthly ORDER BY month", why: 'The number before PRECEDING is one less than the size of the window.', wrong: [{ code: "WITH monthly AS (SELECT DATE_TRUNC('month', signed_up_at + INTERVAL 7 HOUR) AS month, COUNT(*) AS users FROM users GROUP BY month) SELECT month, users, ROUND(AVG(users) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS average_2 FROM monthly ORDER BY month", note: 'three months' }] } },
 
     { id: 's14-e5', skill: 'window', level: 'fix', title: 'Two phones, one total',
+      says: { from: 'Tito', text: 'Every iPhone and every Android in one long line. PARTITION BY is a small word with a large effect.' },
       prompt: `This should show the sign-ups so far **for each device separately**. But the numbers for android and ios are mixed together. Fix it.`,
       starter: "WITH monthly AS (\n  SELECT device,\n    DATE_TRUNC('month', signed_up_at + INTERVAL 7 HOUR) AS month,\n    COUNT(*) AS users\n  FROM users\n  GROUP BY device, month\n)\nSELECT device, month, users,\n  SUM(users) OVER (ORDER BY month) AS users_so_far\nFROM monthly\nORDER BY device, month",
       solution: "WITH monthly AS (\n  SELECT device,\n    DATE_TRUNC('month', signed_up_at + INTERVAL 7 HOUR) AS month,\n    COUNT(*) AS users\n  FROM users\n  GROUP BY device, month\n)\nSELECT device, month, users,\n  SUM(users) OVER (PARTITION BY device ORDER BY month) AS users_so_far\nFROM monthly\nORDER BY device, month",
@@ -129,6 +132,7 @@ AVG(deposits) OVER (
 
   apply: {
     exercise: { id: 's14-a1', skill: 'window', level: 'independent', title: 'The board table',
+      says: { from: 'Sari', text: 'November fell, and I can see it at once. The old chart never showed me that.' },
       prompt: `Build the table for the board. For each [[month]] in Jakarta time, show:
 
 - [[total_idr]]: deposits in that month
@@ -144,6 +148,7 @@ Use completed rupiah deposits without test deposits. Leave the double payments i
       wrong: [{ code: "WITH monthly AS (SELECT DATE_TRUNC('month', created_at) AS month, SUM(amount) AS total_idr FROM deposits WHERE status = 'completed' AND currency = 'IDR' AND amount <> 999999999 GROUP BY month) SELECT month, total_idr, SUM(total_idr) OVER (ORDER BY month) AS so_far, total_idr - LAG(total_idr) OVER (ORDER BY month) AS change FROM monthly ORDER BY month", note: 'UTC months' }, { code: "WITH monthly AS (SELECT DATE_TRUNC('month', created_at + INTERVAL 7 HOUR) AS month, SUM(amount) AS total_idr FROM deposits WHERE status = 'completed' AND currency = 'IDR' GROUP BY month) SELECT month, total_idr, SUM(total_idr) OVER (ORDER BY month) AS so_far, total_idr - LAG(total_idr) OVER (ORDER BY month) AS change FROM monthly ORDER BY month", note: 'test deposits included' }],
       similar: { prompt: 'Make the same table for trading fees: [[month]], [[fees]], [[so_far]] and [[change]], sorted by month. [[traded_at]] is in Jakarta time.', starter: '', ordered: true, solution: "WITH monthly AS (SELECT DATE_TRUNC('month', traded_at) AS month, SUM(fee_idr) AS fees FROM trades GROUP BY month) SELECT month, fees, SUM(fees) OVER (ORDER BY month) AS so_far, fees - LAG(fees) OVER (ORDER BY month) AS change FROM monthly ORDER BY month", why: 'The same three parts work for any number over time.', wrong: [{ code: "WITH monthly AS (SELECT DATE_TRUNC('month', traded_at) AS month, SUM(fee_idr) AS fees FROM trades GROUP BY month) SELECT month, fees, SUM(fees) OVER () AS so_far, fees - LAG(fees) OVER (ORDER BY month) AS change FROM monthly ORDER BY month", note: 'grand total on every row' }] } },
     explain: {
+      to: 'the board',
       prompt: `A board member says: "The line goes up all year, so deposits are always growing." Answer in 2 or 3 sentences.`,
       model: `The line is a running total, which adds every month to the ones before. It goes up even in a weak month, as long as some money comes in. The monthly numbers show that deposits fell from October to November, so growth was not constant.` },
   },

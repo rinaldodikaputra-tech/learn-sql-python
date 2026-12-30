@@ -3,6 +3,7 @@
 lesson({
   id: 31, lang: 'python',
   title: 'Group and summarise',
+  case: 'Channels that do not add up',
   goal: 'turn many rows into a short summary with groupby, without losing a group on the way.',
 
   files: { 'mini.csv': `channel,user_id,amount
@@ -16,6 +17,7 @@ referral,2,300
   story: {
     from: 'Maya', role: 'Growth',
     text: 'I need one table for the board: for each channel, how many people signed up and how many of them deposited. Last month my channel numbers did not add up to the total, and I could not explain why.',
+    thanks: 'The "unknown" line is on the board table now. Someone asked about it, and I had the answer ready!',
   },
 
   learn: [
@@ -140,6 +142,7 @@ result`,
       similar: { prompt: 'For each [[status]] in [[kyc]], calculate [[submissions]] (rows), [[people]] (different users) and [[with_reason]] (rows with a [[reject_reason]]). Save it as [[result]].', starter: 'import pandas as pd\nkyc = pd.read_csv("kyc.csv")\n', solution: 'import pandas as pd\nkyc = pd.read_csv("kyc.csv")\nresult = kyc.groupby("status", as_index=False).agg(submissions=("kyc_id", "size"), people=("user_id", "nunique"), with_reason=("reject_reason", "count"))', table: 'result', why: 'size, nunique, count: choose the one that matches the question.', wrong: [{ code: 'import pandas as pd\nkyc = pd.read_csv("kyc.csv")\nresult = kyc.groupby("status", as_index=False).agg(submissions=("kyc_id", "size"), people=("user_id", "count"), with_reason=("reject_reason", "count"))', note: 'counts rows as people' }] } },
 
     { id: 's31-e3', skill: 'pandas', level: 'fix', title: 'The numbers do not add up',
+      says: { from: 'Tito', text: 'The rows were not lost. They were left out politely, and nobody was told.' },
       prompt: `This is Maya's table from last month. The sum should be 3,000 users, but it is lower. Find out why, and fix it.
 
 The missing channel should appear as the text "unknown" in [[result]].`,
@@ -208,6 +211,7 @@ result`,
 
   apply: {
     exercise: { id: 's31-a1', skill: 'pandas', level: 'independent', title: "Maya's board table",
+      says: { from: 'Maya', text: 'It adds up. I checked it three times, because last month I did not.' },
       prompt: `For each [[signup_channel]], calculate:
 
 - [[users]]: the number of users

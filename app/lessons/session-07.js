@@ -3,11 +3,13 @@
 lesson({
   id: 7,
   title: 'Filtering groups and making rates',
+  case: 'The best campaign?',
   goal: 'sort rows into categories, calculate rates, and filter whole groups.',
 
   story: {
     from: 'Dewi', role: 'Product',
     text: 'We ran ten push campaigns this year. Everyone says that the deposit reminder was the best one, because so many people opened it. Is that true, and did any campaign annoy people so much that they switched notifications off?',
+    thanks: 'So people looked, and some of them left. Now I want to know if it made anyone deposit. That is our next big question.',
   },
 
   learn: [
@@ -111,6 +113,7 @@ Remember: [[opened_at]] is empty when a notification was not opened.`,
       similar: { prompt: 'For each [[method]] in [[deposits]], show the number of [[deposits]] and [[success_rate]]: the percentage with status [[completed]], rounded to 1 decimal.', starter: '', checkNames: true, solution: "SELECT method, COUNT(*) AS deposits, ROUND(100.0 * SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) / COUNT(*), 1) AS success_rate FROM deposits GROUP BY method", why: 'Here the part needs CASE, because status is never empty.', wrong: [{ code: 'SELECT method, COUNT(*) AS deposits, ROUND(100.0 * COUNT(status) / COUNT(*), 1) AS success_rate FROM deposits GROUP BY method', note: 'always 100%' }] } },
 
     { id: 's7-e5', skill: 'case', level: 'fix', title: 'WHERE does not know groups',
+      says: { from: 'Tito', text: 'Exactly. First the rows, then the groups. The database works in that order too.' },
       prompt: `This should show users with **8 or more completed** deposits. It stops with an error. Fix it.`,
       starter: "SELECT user_id, COUNT(*) AS deposits\nFROM deposits\nWHERE status = 'completed'\n  AND COUNT(*) >= 8\nGROUP BY user_id",
       solution: "SELECT user_id, COUNT(*) AS deposits\nFROM deposits\nWHERE status = 'completed'\nGROUP BY user_id\nHAVING COUNT(*) >= 8",
@@ -133,6 +136,7 @@ Show [[size]] and [[deposits]], one row for each size.`,
 
   apply: {
     exercise: { id: 's7-a1', skill: 'case', level: 'independent', title: 'Which campaign was best?',
+      says: { from: 'Dewi', text: 'The best and the worst at the same time? I did not expect that from one campaign.' },
       prompt: `Make Dewi's table. For campaigns with **at least 100 sends**, show:
 
 - [[campaign_id]]

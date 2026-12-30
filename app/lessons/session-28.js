@@ -3,6 +3,7 @@
 lesson({
   id: 28, lang: 'python',
   title: 'Tables in Python',
+  case: 'What Tito uses every day',
   goal: 'load a table with pandas, look at it, and pick the rows and columns that you need.',
 
   files: { 'mini.csv': `user_id,amount,status
@@ -16,6 +17,7 @@ lesson({
   story: {
     from: 'Tito', role: 'Data team',
     text: 'You now write loops to do what SQL does in one line. Time to meet pandas: tables inside Python. Almost every analyst here works with it every day.',
+    thanks: 'Your colleague came to me and asked for pandas lessons. I said that you are the right person.',
   },
 
   learn: [
@@ -136,6 +138,7 @@ result`,
       similar: { prompt: 'From [[users.csv]], save the users in **Bandung** with an **ios** device as [[result]], with the columns [[user_id]] and [[signup_channel]].', starter: 'import pandas as pd\nusers = pd.read_csv("users.csv")\n', solution: 'import pandas as pd\nusers = pd.read_csv("users.csv")\nrows = users[(users["city"] == "Bandung") & (users["device"] == "ios")]\nresult = rows[["user_id", "signup_channel"]]', table: 'result', why: 'It misses "bandung" and "BANDUNG". You clean that in the next session.', wrong: [{ code: 'import pandas as pd\nusers = pd.read_csv("users.csv")\nrows = users[users["city"] == "Bandung"]\nresult = rows[["user_id", "signup_channel"]]', note: 'every device' }] } },
 
     { id: 's28-e3', skill: 'pandas', level: 'fix', title: 'Missing brackets',
+      says: { from: 'Tito', text: 'Count the brackets first. I still do that, and I have used pandas for years.' },
       prompt: `This should show the large sells: [[side]] is "sell" **and** [[quantity]] is 3000 or more. It stops with a confusing error. Fix it, and keep the name [[result]].`,
       starter: `import pandas as pd
 trades = pd.read_csv("trades.csv")
@@ -197,6 +200,7 @@ result`,
 
   apply: {
     exercise: { id: 's28-a1', skill: 'pandas', level: 'independent', title: 'A list for Bayu',
+      says: { from: 'Bayu', text: 'A good list. I see that dollars and rupiah are mixed at the bottom, so I will read those with care.' },
       prompt: `Bayu wants to look at completed deposits that are **either** in **USD**, **or** 10,000,000 and more. Leave out the test amount 999,999,999.
 
 Save [[deposit_id]], [[user_id]], [[amount]] and [[currency]] as [[result]], with the largest amount first. Then print how many there are: [[N deposits to review]], with the real number.`,
@@ -220,6 +224,7 @@ check("The printed line", _lines[0] if _lines else "", f"{len(result)} deposits 
       wrong: [{ code: 'import pandas as pd\ndeposits = pd.read_csv("deposits.csv")\nreview = deposits[(deposits["status"] == "completed") & (deposits["currency"] == "USD") | (deposits["amount"] >= 10000000)]\nresult = review.sort_values("amount", ascending=False)[["deposit_id", "user_id", "amount", "currency"]]\nprint(f"{len(result)} deposits to review")', note: 'and/or without brackets, and test amounts' }],
       similar: { prompt: 'From [[instruments.csv]], save the active instruments that are **either** an "etf" **or** in the sector "technology" as [[result]], with [[ticker]], [[asset_type]] and [[sector]]. The column [[is_active]] is already True or False.', starter: 'import pandas as pd\ninstruments = pd.read_csv("instruments.csv")\n', solution: 'import pandas as pd\ninstruments = pd.read_csv("instruments.csv")\nactive = instruments[instruments["is_active"]]\nrows = active[(active["asset_type"] == "etf") | (active["sector"] == "technology")]\nresult = rows[["ticker", "asset_type", "sector"]]', table: 'result', why: 'A column of True and False can be used as a filter directly.', wrong: [{ code: 'import pandas as pd\ninstruments = pd.read_csv("instruments.csv")\nrows = instruments[(instruments["asset_type"] == "etf") & (instruments["sector"] == "technology")]\nresult = rows[["ticker", "asset_type", "sector"]]', note: 'no fund has a sector' }] } },
     explain: {
+      to: 'a colleague',
       prompt: `A colleague knows Excel filters. Explain in 2 or 3 sentences how a filter in pandas works, and why every condition needs brackets.`,
       model: `pandas first asks the question for every row, and writes down True or False, like a helper column in Excel. Then it keeps only the rows with True. The brackets make sure that each question is answered on its own before pandas combines the answers. Without them, it tries to combine the wrong pieces.` },
   },

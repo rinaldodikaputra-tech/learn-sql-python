@@ -3,6 +3,7 @@
 lesson({
   id: 38, lang: 'python',
   title: 'SQL from Python',
+  case: 'What the auditors received',
   goal: 'run a query from Python, and write one complete script that checks its result before it saves it.',
 
   files: { 'mini.csv': `reference,user_id,amount
@@ -15,6 +16,7 @@ PAY-3,7,300
   story: {
     from: 'Sari', role: 'Finance',
     text: 'I love the monthly report. But last month the file had twelve payments in it twice, and I sent it to the auditors. Can the script refuse to save a file that is wrong?',
+    thanks: 'A script that says no. I trust it more than one that always says yes.',
   },
 
   learn: [
@@ -155,6 +157,7 @@ check("It uses a ?", "?" in _code, True)`,
       similar: { prompt: 'Write [[large_deposits(limit)]]. It returns the number of **completed** deposits in **IDR** with an [[amount]] of at least [[limit]]. Use a [[?]].', starter: 'import duckdb\n', solution: 'import duckdb\n\ndef large_deposits(limit):\n    sql = "SELECT COUNT(*) FROM \'deposits.csv\' WHERE status = \'completed\' AND currency = \'IDR\' AND amount >= ?"\n    return duckdb.execute(sql, [limit]).fetchone()[0]', tests: 'import pandas as pd\n_d = pd.read_csv("deposits.csv")\n_d = _d[(_d["status"] == "completed") & (_d["currency"] == "IDR")]\nfor n in (1000000, 10000000):\n    check(f"large_deposits({n})", large_deposits(n), int((_d["amount"] >= n).sum()))\ncheck("It uses a ?", "?" in _code, True)', why: 'Numbers work in the same way. The database takes care of the type.', wrong: [{ code: 'import duckdb\ndef large_deposits(limit):\n    sql = "SELECT COUNT(*) FROM \'deposits.csv\' WHERE amount >= ?"\n    return duckdb.execute(sql, [limit]).fetchone()[0]', note: 'every status and currency' }] } },
 
     { id: 's38-e3', skill: 'files', level: 'fix', title: 'The file for the auditors',
+      says: { from: 'Sari', text: 'So it would have stopped before I sent anything. I wish we had had this last month.' },
       prompt: `This script saves the completed IDR deposits of November (Jakarta time) to [[november.csv]], without looking at them. Some payments are in it twice.
 
 1. Add an **assert** before the last line, that no [[reference]] is duplicated. Run it: the script now stops.
@@ -228,6 +231,7 @@ result`,
 
   apply: {
     exercise: { id: 's38-a1', skill: 'files', level: 'independent', title: 'The complete monthly report',
+      says: { from: 'Tito', text: 'This is a real tool now. Save it, and next month you only press Run.' },
       prompt: `Write the whole script for Sari, with the four parts.
 
 1. **Settings**: [[MONTH = "2026-10"]] at the top.

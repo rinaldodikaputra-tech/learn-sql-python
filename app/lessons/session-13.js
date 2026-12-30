@@ -3,11 +3,13 @@
 lesson({
   id: 13,
   title: 'Ranking and removing duplicates',
+  case: '39 payments, sent twice',
   goal: 'number rows inside groups, find the first or largest of each, and remove duplicates.',
 
   story: {
     from: 'Sari', role: 'Finance',
     text: 'Our payment partner had a problem this year and sent some payments twice. You found 39 of them. I need each payment only once, and then the correct total for the year.',
+    thanks: 'The auditor has read your explanation and has no more questions. That does not happen often.',
   },
 
   learn: [
@@ -110,6 +112,7 @@ Include every status for now.`,
       similar: { prompt: 'The ticker KOPI was listed twice. Show [[ticker]], [[instrument_id]] and [[name]] with **one row for each ticker**, keeping the **highest** [[instrument_id]].', starter: '', solution: 'WITH numbered AS (SELECT ticker, instrument_id, name, ROW_NUMBER() OVER (PARTITION BY ticker ORDER BY instrument_id DESC) AS n FROM instruments) SELECT ticker, instrument_id, name FROM numbered WHERE n = 1', why: 'DESC puts the newest listing first.', wrong: [{ code: 'WITH numbered AS (SELECT ticker, instrument_id, name, ROW_NUMBER() OVER (PARTITION BY ticker ORDER BY instrument_id) AS n FROM instruments) SELECT ticker, instrument_id, name FROM numbered WHERE n = 1', note: 'keeps the old listing' }] } },
 
     { id: 's13-e5', skill: 'window', level: 'fix', title: 'The wrong copy survives',
+      says: { from: 'Tito', text: 'The number of rows was perfect and the value was wrong. Count, and then look.' },
       prompt: `On 15 June, the US dollar rate was published wrong and corrected a few hours later. This query should give **one USD rate for each day in June 2026**, but it says that a dollar cost Rp1,620.80 that day.
 
 Fix it so that the **corrected** rate stays.`,
@@ -134,6 +137,7 @@ Use completed rupiah deposits without test deposits. Deposits with an empty meth
 
   apply: {
     exercise: { id: 's13-a1', skill: 'window', level: 'independent', title: 'The correct total for the year',
+      says: { from: 'Sari', text: 'Rp3,607,150,000. I can finally put one number in the books and leave it there.' },
       prompt: `Give Sari the year's total. In one row, show the number of [[deposits]] and [[total_idr]] for **completed rupiah** deposits, without test deposits, counting **each payment once**.
 
 Use two parts: a step that numbers the copies, then the total.`,
@@ -144,6 +148,7 @@ Use two parts: a step that numbers the copies, then the total.`,
       wrong: [{ code: "SELECT COUNT(*) AS deposits, SUM(amount) AS total_idr FROM deposits WHERE status = 'completed' AND currency = 'IDR' AND amount <> 999999999", note: 'copies counted' }, { code: "SELECT COUNT(DISTINCT reference) AS deposits, SUM(DISTINCT amount) AS total_idr FROM deposits WHERE status = 'completed' AND currency = 'IDR' AND amount <> 999999999", note: 'equal amounts counted once' }],
       similar: { prompt: 'Some people got the same push twice. In one row, show the number of [[sends]] and the number of [[opened]] notifications, counting only the **first** send for each user and campaign.', starter: '', solution: 'WITH numbered AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY campaign_id, user_id ORDER BY sent_at) AS n FROM push_sends) SELECT COUNT(*) AS sends, COUNT(opened_at) AS opened FROM numbered WHERE n = 1', why: 'A list can be defined by two columns together.', wrong: [{ code: 'SELECT COUNT(*) AS sends, COUNT(opened_at) AS opened FROM push_sends', note: 'second sends counted' }] } },
     explain: {
+      to: 'the auditor',
       prompt: `Sari's auditor asks: "How did you decide which copy to delete?" Answer in 2 or 3 sentences. Say what makes two rows the same, and which one you kept.`,
       model: `Two rows are the same payment when they have the same payment reference. I numbered the copies of each reference by the time they reached our database, and kept the first one. The copies have the same amount and status, so this choice does not change the total. I did not delete anything from the database.` },
   },

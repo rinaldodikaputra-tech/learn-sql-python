@@ -3,11 +3,13 @@
 lesson({
   id: 17,
   title: 'Cohorts and retention',
+  case: 'Did December go wrong?',
   goal: 'compare groups of users fairly, and avoid judging a group before its time is up.',
 
   story: {
     from: 'Maya', role: 'Growth',
     text: 'Bad news. Of the people who signed up in October, 31.3% made a deposit within 30 days. For December it is only 21.6%. My boss wants to stop our new campaign. Did December really go wrong?',
+    thanks: 'My boss read it twice and said: "Fine, we wait until the end of January." You saved the campaign!',
   },
 
   learn: [
@@ -82,6 +84,7 @@ If your day counts come out negative, you mixed these two up.` },
       similar: { prompt: 'Do the same with trades: for each [[cohort]], show [[users]] and how many made their first **trade** within **14 days** after sign-up, called [[traders]]. Remember that [[traded_at]] is in Jakarta time.', starter: '', solution: "WITH first_trade AS (SELECT user_id, MIN(traded_at) - INTERVAL 7 HOUR AS first_at FROM trades GROUP BY user_id) SELECT DATE_TRUNC('month', u.signed_up_at + INTERVAL 7 HOUR) AS cohort, COUNT(*) AS users, SUM(CASE WHEN f.first_at < u.signed_up_at + INTERVAL 14 DAY THEN 1 ELSE 0 END) AS traders FROM users AS u LEFT JOIN first_trade AS f ON f.user_id = u.user_id GROUP BY cohort", why: 'Bring the trade time to UTC before you compare it with sign-up.', wrong: [{ code: "WITH first_trade AS (SELECT user_id, MIN(traded_at) - INTERVAL 7 HOUR AS first_at FROM trades GROUP BY user_id) SELECT DATE_TRUNC('month', u.signed_up_at + INTERVAL 7 HOUR) AS cohort, COUNT(*) AS users, COUNT(f.first_at) AS traders FROM users AS u LEFT JOIN first_trade AS f ON f.user_id = u.user_id GROUP BY cohort", note: 'no time limit' }] } },
 
     { id: 's17-e3', skill: 'funnel', level: 'fix', title: 'The false alarm about December',
+      says: { from: 'Maya', text: 'It is not bad, it is not finished! I was ready to write a very sad email.' },
       prompt: `This is the report that Maya's boss saw: the share of each cohort with a deposit within 30 days. December looks terrible.
 
 Keep only cohorts in which **everyone** has already had 30 days. Our data ends on 31 December 2026.`,
@@ -116,6 +119,7 @@ The two steps are ready.`,
 
   apply: {
     exercise: { id: 's17-a1', skill: 'funnel', level: 'independent', title: 'A fair cohort table',
+      says: { from: 'Maya', text: 'A table I can show without explaining for ten minutes. Thank you.' },
       prompt: `Make a table that Maya can trust. For each [[cohort]] whose **next month is complete**, show:
 
 - [[users]]
@@ -131,6 +135,7 @@ Sort by cohort.`,
       wrong: [{ code: "WITH cohorts AS (SELECT user_id, DATE_TRUNC('month', signed_up_at + INTERVAL 7 HOUR) AS cohort FROM users), active AS (SELECT DISTINCT user_id, DATE_TRUNC('month', traded_at) AS month FROM trades) SELECT c.cohort, COUNT(*) AS users, COUNT(a.user_id) AS active_next_month, ROUND(100.0 * COUNT(a.user_id) / COUNT(*), 1) AS retention FROM cohorts AS c LEFT JOIN active AS a ON a.user_id = c.user_id AND a.month = c.cohort + INTERVAL 1 MONTH GROUP BY c.cohort ORDER BY c.cohort", note: 'December is still there' }],
       similar: { prompt: 'Make the same table for the **second** month after sign-up: [[cohort]], [[users]], [[active_month_2]] and [[retention]], only for cohorts whose second month is complete. Sort by cohort.', starter: '', ordered: true, solution: "WITH cohorts AS (SELECT user_id, DATE_TRUNC('month', signed_up_at + INTERVAL 7 HOUR) AS cohort FROM users), active AS (SELECT DISTINCT user_id, DATE_TRUNC('month', traded_at) AS month FROM trades) SELECT c.cohort, COUNT(*) AS users, COUNT(a.user_id) AS active_month_2, ROUND(100.0 * COUNT(a.user_id) / COUNT(*), 1) AS retention FROM cohorts AS c LEFT JOIN active AS a ON a.user_id = c.user_id AND a.month = c.cohort + INTERVAL 2 MONTH WHERE c.cohort < '2026-11-01' GROUP BY c.cohort ORDER BY c.cohort", why: "October's second month is December, and that is complete.", wrong: [{ code: "WITH cohorts AS (SELECT user_id, DATE_TRUNC('month', signed_up_at + INTERVAL 7 HOUR) AS cohort FROM users), active AS (SELECT DISTINCT user_id, DATE_TRUNC('month', traded_at) AS month FROM trades) SELECT c.cohort, COUNT(*) AS users, COUNT(a.user_id) AS active_month_2, ROUND(100.0 * COUNT(a.user_id) / COUNT(*), 1) AS retention FROM cohorts AS c LEFT JOIN active AS a ON a.user_id = c.user_id AND a.month = c.cohort + INTERVAL 2 MONTH WHERE c.cohort < '2026-12-01' GROUP BY c.cohort ORDER BY c.cohort", note: 'November has no second month yet' }] } },
     explain: {
+      to: 'Maya\'s boss',
       prompt: `Write the message to Maya's boss in 3 sentences: should they stop the campaign because of the 21.6%? Use the word "cohort".`,
       model: `The December cohort is not finished: most of these people signed up less than 30 days ago, so they have not had the same chance to deposit as the October cohort. The 21.6% can still go up, and some December records may still arrive late. I suggest that we do not decide on this number, and compare again at the end of January, when everyone has had 30 days.` },
   },

@@ -15,7 +15,7 @@ const done = (n, extra = {}) => ({ ...Object.fromEntries(Array.from({ length: n 
 // Written like a backup from phase 1, which had no tests or targets.
 const old = (d, more = {}) => ({ app: 'kancil-coach', version: 1, settings: { start: '2026-12-29', skip: ['2027-01-01', '2027-01-05'], theme: 'system' }, done: d, sessions: {}, exercises: {}, recall: {}, notes: [{ id: 'n1', session: 1, title: 'Old note', text: 'kept', updatedAt: '2026-12-29T00:00:00Z' }], playground: { sql: 'SELECT 1', python: '' }, backedUpAt: 0, ...more });
 const answer = async (q) => {
-  if (q.lang === 'choose') { for (const n of q.solution.split(',')) await page.locator('.pane.work input').nth(Number(n)).check(); return; }
+  if (q.lang === 'choose') { for (const n of q.solution.split(',')) await page.locator('.question .choice input').nth(Number(n)).check(); return; }
   await page.getByLabel('Test editor').click(); await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.insertText(q.solution);
 };
 
@@ -23,7 +23,7 @@ const answer = async (q) => {
 await load(old(done(4)), '#/today');
 await page.getByRole('link', { name: 'Open case 5' }).click();
 ok(true, 'progress saved by the first version still opens, and session 5 is next');
-await page.getByRole('button', { name: 'Go to the test' }).click();
+await page.getByRole('button', { name: 'Go to the test' }).click(); await page.getByRole('button', { name: 'Start the test' }).waitFor();
 ok((await text()).includes('35 minutes'), 'the rules are shown before the test starts');
 await page.getByRole('button', { name: 'Start the test' }).click();
 const t0 = await page.getByTestId('time').innerText(); await page.waitForTimeout(2200);
@@ -46,8 +46,9 @@ await page.getByRole('button', { name: 'Compare my answer' }).first().click();
 ok((await text()).includes('One right answer'), 'a mistake shows a right answer');
 const owed = (await saved()).targets;
 ok(Object.values(owed).length > 0 && Object.values(owed).every((n) => n === 2), 'extra practice is planned for the missed skills', JSON.stringify(owed));
-await page.getByRole('button', { name: 'Finish session 5' }).click();
-await page.getByRole('link', { name: 'Back to Today' }).click();
+await page.getByRole('button', { name: 'Close case 5' }).click();
+ok((await page.getByTestId('closed').innerText()).includes('Case 5 is closed'), 'a test closes like every other case');
+await page.getByRole('link', { name: 'Back to my desk' }).click();
 await page.getByRole('link', { name: 'Open case 6' }).click();
 for (;;) { // one recall question at a time, then the extra query
   await page.locator('.recall.one, .extra').waitFor(); if (await page.locator('.extra').count()) break;
@@ -69,17 +70,21 @@ const ten = await questions(10);
 for (const [i, q] of ten.entries()) { await answer(q); if (i < ten.length - 1) await page.getByRole('button', { name: 'Next question' }).click(); }
 await page.getByRole('button', { name: 'Hand in the test' }).click(); await page.getByTestId('score').waitFor();
 ok((await page.getByTestId('score').innerText()).includes('100%') && (await text()).includes('You passed.'), 'all right answers give 100%', await page.getByTestId('score').innerText());
-await page.getByRole('button', { name: 'Finish session 10' }).click(); await page.getByRole('link', { name: 'Back to Today' }).click();
+await page.getByRole('button', { name: 'Close case 10' }).click(); await page.getByRole('link', { name: 'Back to my desk' }).click();
 await page.locator('a[href="#/catchup/1"]').first().click();
 await page.getByRole('button', { name: 'Mark this day as done' }).waitFor();
 ok((await text()).includes('Practice for your weaker topics') && (await text()).includes('Joining tables'), 'the catch-up day practises the weak topic');
-await page.getByRole('button', { name: 'Mark this day as done' }).click();
+await page.getByRole('button', { name: 'Practise weaker topics' }).click();
+await page.getByRole('button', { name: 'Question 1: Joining tables' }).waitFor(); await page.getByLabel('SQL editor').waitFor();
+ok(true, 'the practice is about that topic');
+await page.getByRole('button', { name: 'Overview' }).click();
+await page.getByRole('button', { name: 'Mark this day as done' }).click(); await page.getByText('Done for today').waitFor();
 ok((await text()).includes('Next up:'), 'the catch-up day can be finished');
 
 // On track: a day off is offered
 const all = await page.evaluate(() => [...window.__tests.lessons.values()].filter((l) => l.id <= 10).flatMap((l) => window.__tests.exercisesOf(l).map((e) => e.id)));
 await load(old(done(10), { exercises: Object.fromEntries(all.map((id) => [id, { attempts: 1, hints: 0, solved: true, revealed: false }])) }), '#/catchup/1');
-ok((await text()).includes('You are on track') && (await text()).includes('Optional practice'), 'on track, optional practice or a day off is offered');
+ok((await text()).includes('You are on track') && await page.getByRole('button', { name: 'Do some practice' }).isVisible(), 'on track, optional practice or a day off is offered');
 await page.getByRole('button', { name: 'Take the day off' }).click(); await page.goto(url + '#/today');
 await page.locator('.desk').waitFor();
 ok(await page.getByRole('link', { name: 'Open case 11' }).isVisible(), 'after the day off, session 11 is next');

@@ -3,11 +3,13 @@
 lesson({
   id: 16,
   title: 'Funnels',
+  case: 'Where do they give up?',
   goal: 'measure how many people reach each step, in the right order, and find the biggest drop.',
 
   story: {
     from: 'Dewi', role: 'Product',
     text: 'A new user must sign up, pass the identity check, make a deposit, and only then trade. Many give up on the way, but we do not know where. Which step should my team fix first?',
+    thanks: 'So we know where, and not yet why. I will talk to ten people who stopped there. Then we have both.',
   },
 
   learn: [
@@ -108,6 +110,7 @@ Round both to 1 decimal.`,
       similar: { prompt: 'For the push funnel of real users, show in one row: [[received_pct]] (received a push, of signed up) and [[opened_pct]] (opened one, of **received**), 1 decimal.', starter: '', solution: "WITH real_users AS (SELECT user_id FROM users WHERE email NOT LIKE '%@kancil.test'), received AS (SELECT DISTINCT user_id FROM push_sends), opened AS (SELECT DISTINCT user_id FROM push_sends WHERE opened_at IS NOT NULL) SELECT ROUND(100.0 * COUNT(r.user_id) / COUNT(*), 1) AS received_pct, ROUND(100.0 * COUNT(o.user_id) / COUNT(r.user_id), 1) AS opened_pct FROM real_users AS u LEFT JOIN received AS r ON r.user_id = u.user_id LEFT JOIN opened AS o ON o.user_id = u.user_id", why: 'Each step is divided by the one before it.', wrong: [{ code: "WITH real_users AS (SELECT user_id FROM users WHERE email NOT LIKE '%@kancil.test'), received AS (SELECT DISTINCT user_id FROM push_sends), opened AS (SELECT DISTINCT user_id FROM push_sends WHERE opened_at IS NOT NULL) SELECT ROUND(100.0 * COUNT(r.user_id) / COUNT(*), 1) AS received_pct, ROUND(100.0 * COUNT(o.user_id) / COUNT(*), 1) AS opened_pct FROM real_users AS u LEFT JOIN received AS r ON r.user_id = u.user_id LEFT JOIN opened AS o ON o.user_id = u.user_id", note: 'divided by the top' }] } },
 
     { id: 's16-e4', skill: 'funnel', level: 'fix', title: 'Traders who never walked the funnel',
+      says: { from: 'Dewi', text: '104 people found another way in? I want to know how they did that.' },
       prompt: `This counts the last two steps: people who [[deposited]], and people who [[traded]]. But step 4 also counts people whose first trade came **before** their first deposit, or who never deposited.
 
 Fix it: count someone in [[traded]] only if their first trade came **after** their first deposit. (first_trade is already converted to UTC.)`,
@@ -130,6 +133,7 @@ Fix it: count someone in [[traded]] only if their first trade came **after** the
 
   apply: {
     exercise: { id: 's16-a1', skill: 'funnel', level: 'independent', title: 'The funnel for each channel',
+      says: { from: 'Dewi', text: 'The same step, but so different for each channel. One message for everybody will not work.' },
       prompt: `Build Dewi's table for **real users**. For each [[signup_channel]], show:
 
 - [[signed_up]]

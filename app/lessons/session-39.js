@@ -3,6 +3,7 @@
 lesson({
   id: 39, lang: 'python',
   title: 'Reading web pages',
+  case: 'May we copy this?',
   goal: 'know when you may collect data from a website, and read a simple page politely and safely.',
 
   files: {
@@ -81,6 +82,7 @@ web.site("pasar.kancil.test", site)`,
   story: {
     from: 'Dewi', role: 'Product',
     text: 'Our competitors publish their fund fees on their websites, and I type them into a sheet every quarter. Can a script do that? Bayu says that we have to check the rules first, and he is right.',
+    thanks: 'Bayu read your note and said yes, so we can go ahead. No more typing for me every quarter!',
   },
 
   learn: [
@@ -265,6 +267,7 @@ funds`,
       similar: { prompt: 'From [[funds.html]], save the name of the fund with the **lowest** fee as [[cheapest]].', starter: 'from bs4 import BeautifulSoup\n\npage = BeautifulSoup(open("funds.html").read(), "html.parser")\n', solution: 'from bs4 import BeautifulSoup\n\npage = BeautifulSoup(open("funds.html").read(), "html.parser")\ncheapest = None\nlowest = 100\nfor card in page.select(".fund"):\n    fee = float(card.select_one(".fee").text.strip("%"))\n    if fee < lowest:\n        lowest = fee\n        cheapest = card.select_one(".name").text', tests: 'check("cheapest", cheapest, "Awan Money")', why: 'The pattern from session 24: remember the best one so far.', wrong: [{ code: 'from bs4 import BeautifulSoup\npage = BeautifulSoup(open("funds.html").read(), "html.parser")\ncheapest = page.select(".name")[0].text', note: 'the first one' }] } },
 
     { id: 's39-e4', skill: 'scraping', level: 'fix', title: 'An empty column',
+      says: { from: 'Dewi', text: 'An empty column, and no error? I would have reported that nobody charges a fee.' },
       prompt: `The site has a new layout, saved in [[funds_new.html]]. This script still runs without an error, but every fee is missing.
 
 1. Find the new class of the fee, and fix the script.
@@ -308,6 +311,7 @@ funds`,
 
   apply: {
     exercise: { id: 's39-a1', skill: 'scraping', level: 'independent', title: "Dewi's fee table",
+      says: { from: 'Dewi', text: 'All the fees in one table, and Bayu is happy too. I did not think I would get both.' },
       prompt: `Collect the fees from the practice site [[https://pasar.kancil.test/funds]], politely.
 
 - The pages are [[?page=1]], [[?page=2]] and [[?page=3]].
@@ -357,6 +361,7 @@ check("At least two assert lines", sum(l.strip().startswith("assert") for l in _
       wrong: [{ code: 'import requests\nimport pandas as pd\nfrom bs4 import BeautifulSoup\nrows = []\nfor number in [1, 2, 3]:\n    r = requests.get("https://pasar.kancil.test/funds", params={"page": number}, timeout=10)\n    page = BeautifulSoup(r.text, "html.parser")\n    for card in page.select(".fund"):\n        rows.append({"name": card.select_one(".name").text, "type": card.select_one(".type").text, "fee": float(card.select_one(".fee").text.strip("%"))})\nfunds = pd.DataFrame(rows)\nassert len(funds) == 8\nassert funds["fee"].notna().all()\nresult = funds.groupby("type", as_index=False).agg(avg_fee=("fee", "mean"))', note: 'does not wait between requests' }],
       similar: { prompt: 'Python can read robots.txt for you. Fill in the rest: save as [[allowed]] a dictionary that says True or False for the paths "/funds", "/reviews" and "/members/list". Use [[rules.can_fetch("*", address)]] with the full address.', starter: 'import requests\nfrom urllib.robotparser import RobotFileParser\n\nbase = "https://pasar.kancil.test"\nr = requests.get(base + "/robots.txt", timeout=10)\nrules = RobotFileParser()\nrules.parse(r.text.splitlines())\n\nallowed = {}\n', solution: 'import requests\nfrom urllib.robotparser import RobotFileParser\n\nbase = "https://pasar.kancil.test"\nr = requests.get(base + "/robots.txt", timeout=10)\nrules = RobotFileParser()\nrules.parse(r.text.splitlines())\n\nallowed = {}\nfor path in ["/funds", "/reviews", "/members/list"]:\n    allowed[path] = rules.can_fetch("*", base + path)\nprint(allowed)', tests: 'check("allowed", allowed, {"/funds": True, "/reviews": False, "/members/list": False})', why: 'The star means "any program". rules.crawl_delay("*") gives the waiting time, here 2.', wrong: [{ code: 'allowed = {"/funds": True, "/reviews": True, "/members/list": False}', note: 'misses one rule' }] } },
     explain: {
+      to: 'Bayu',
       prompt: `Bayu asks you to write down, in 3 or 4 sentences, how your script respects the rules. Mention the terms, robots.txt, the speed and personal data.`,
       model: `The terms of the site allow us to collect the public fund fees for our own analysis, and robots.txt does not block the pages under /funds. The script waits 2 seconds between requests, as the site asks, and reads only three pages. It stores fund names, types and fees, but no names, emails or reviews of people. We use the numbers only inside the company, and note the day on which we collected them.` },
   },

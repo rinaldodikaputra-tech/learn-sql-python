@@ -3,11 +3,13 @@
 lesson({
   id: 19,
   title: 'Writing a data request',
+  case: 'A quick number',
   goal: 'ask a data team for exactly what you need, and check what you get back.',
 
   story: {
     from: 'Maya', role: 'Growth',
     text: 'Quick one! I need the number of new users who converted after the reminder. Can you ask Tito for it today? I promised my boss a number.',
+    thanks: 'I read your request, and now I understand why Tito never liked mine. My boss can wait one more day.',
   },
 
   learn: [
@@ -79,6 +81,7 @@ Tick the **five** things that Tito must know before he can count anything.`,
       similar: { lang: 'choose', prompt: 'You want to call people who are approved but have not deposited. Which grain do you ask for?', options: ['One row for each user', 'One row for each identity check', 'One row for each city'], solution: '0', why: 'You call a person once. With one row per check, someone with two checks would get two calls.', wrong: [{ code: '1', note: 'people can have several checks' }] } },
 
     { id: 's19-e4', skill: 'request', level: 'fix', title: 'The query does not match the request',
+      says: { from: 'Tito', text: 'Three mistakes, found without asking anyone. That is what a precise request is good for.' },
       prompt: `The request says: "For each [[method]], the number of **people** with at least one completed deposit in **November 2026, Jakarta time**, **without test accounts**."
 
 A colleague sent this query. It breaks the request in three places. Fix it, and keep the column names [[method]] and [[people]].`,
@@ -101,6 +104,7 @@ A colleague sent this query. It breaks the request in three places. Fix it, and 
 
   apply: {
     exercise: { id: 's19-a1', skill: 'request', level: 'independent', title: 'Test your own definition',
+      says: { from: 'Tito', text: '93 of 297. Keep that number. When mine is ready, we compare the two.' },
       prompt: `Before you send the request, count it yourself, so that you can compare. In one row, for **real users** (no test emails) who received campaign 8, show:
 
 - [[reached]]: the number of people
@@ -114,6 +118,7 @@ Tip: make a step with each person's first completed deposit, and LEFT JOIN it.`,
       wrong: [{ code: "WITH first_deposit AS (SELECT user_id, MIN(created_at) AS first_at FROM deposits WHERE status = 'completed' GROUP BY user_id) SELECT COUNT(*) AS reached, SUM(CASE WHEN f.first_at > s.sent_at AND f.first_at < s.sent_at + INTERVAL 7 DAY THEN 1 ELSE 0 END) AS converted FROM push_sends AS s LEFT JOIN first_deposit AS f ON f.user_id = s.user_id WHERE s.campaign_id = 8", note: 'test accounts still in' }, { code: "WITH first_deposit AS (SELECT user_id, MIN(created_at) AS first_at FROM deposits WHERE status = 'completed' GROUP BY user_id) SELECT COUNT(*) AS reached, SUM(CASE WHEN f.first_at > s.sent_at AND f.first_at < s.sent_at + INTERVAL 7 DAY THEN 1 ELSE 0 END) AS converted FROM push_sends AS s JOIN users AS u ON u.user_id = s.user_id JOIN first_deposit AS f ON f.user_id = s.user_id WHERE s.campaign_id = 8 AND u.email NOT LIKE '%@kancil.test'", note: 'people without a deposit are gone' }],
       similar: { prompt: 'Split your result by [[device]]: show [[device]], [[reached]] and [[converted]], with the same definition.', starter: '', solution: "WITH first_deposit AS (SELECT user_id, MIN(created_at) AS first_at FROM deposits WHERE status = 'completed' GROUP BY user_id) SELECT u.device, COUNT(*) AS reached, SUM(CASE WHEN f.first_at > s.sent_at AND f.first_at < s.sent_at + INTERVAL 7 DAY THEN 1 ELSE 0 END) AS converted FROM push_sends AS s JOIN users AS u ON u.user_id = s.user_id LEFT JOIN first_deposit AS f ON f.user_id = s.user_id WHERE s.campaign_id = 8 AND u.email NOT LIKE '%@kancil.test' GROUP BY u.device", why: 'The definition stays the same. Only the grain changed.', wrong: [{ code: "WITH first_deposit AS (SELECT user_id, MIN(created_at) AS first_at FROM deposits WHERE status = 'completed' GROUP BY user_id) SELECT u.device, COUNT(*) AS reached, SUM(CASE WHEN f.first_at > s.sent_at THEN 1 ELSE 0 END) AS converted FROM push_sends AS s JOIN users AS u ON u.user_id = s.user_id LEFT JOIN first_deposit AS f ON f.user_id = s.user_id WHERE s.campaign_id = 8 AND u.email NOT LIKE '%@kancil.test' GROUP BY u.device", note: 'the 7 days are missing' }] } },
     explain: {
+      to: 'Tito',
       prompt: `Now write the request to Tito. Fill in the form. Each part needs only one or two sentences. You can reuse this form at work.`,
       template: `Purpose (which decision needs this?):
 

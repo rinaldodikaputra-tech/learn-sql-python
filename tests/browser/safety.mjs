@@ -3,7 +3,7 @@ import { finish, ok, openApp } from './open.mjs';
 const lang = process.argv[2];
 const { browser, page, errors } = await openApp({ hash: '#/playground' });
 if (lang === 'python') await page.getByRole('tab', { name: 'Python' }).click();
-const run = async (code) => { await page.getByLabel(/playground editor/).click(); await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.insertText(code); await page.locator('.work').getByRole('button', { name: 'Run' }).click(); };
+const run = async (code) => { await page.getByLabel(/playground editor/).click(); await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.insertText(code); await page.locator('.question').getByRole('button', { name: 'Run' }).click(); };
 await run(lang === 'python' ? 'print("Hello")' : 'SELECT count(*) AS n FROM users');
 await page.getByText(lang === 'python' ? 'Hello' : '3000', { exact: true }).last().waitFor();
 ok(true, `${lang}: normal code runs`);

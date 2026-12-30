@@ -3,11 +3,13 @@
 lesson({
   id: 6,
   title: 'Totals and groups',
+  case: '2,243 customers on a slide',
   goal: 'count, add up and average rows, for a whole table or for each group.',
 
   story: {
     from: 'Sari', role: 'Finance',
     text: 'A slide in the board deck says that 2,243 customers have put money in. I have paid the fees for those deposits, and that number feels far too high. Can you check it before Thursday?',
+    thanks: '922. I have corrected the slide before Thursday, and I put "customers" and "deposits" on separate lines.',
   },
 
   learn: [
@@ -80,6 +82,7 @@ WHERE runs first. Rows it removes never reach a group.` },
       similar: { prompt: 'Show each [[status]] in [[kyc]] and its number of submissions, largest first.', starter: '', ordered: true, solution: 'SELECT status, COUNT(*) AS submissions FROM kyc GROUP BY status ORDER BY submissions DESC', why: 'One row for each different status.', wrong: [{ code: 'SELECT status, COUNT(DISTINCT user_id) AS submissions FROM kyc GROUP BY status ORDER BY submissions DESC', note: 'counts people, not submissions' }] } },
 
     { id: 's6-e3', skill: 'aggregate', level: 'fix', title: 'The number on the board slide',
+      says: { from: 'Sari', text: '922. That fits the fees I paid. I knew that the other number was too high.' },
       prompt: `This query is behind the board slide: "2,243 customers have put money in".
 
 Find out what it really counts, then fix it so that it counts **customers with a completed deposit**.`,
@@ -123,6 +126,7 @@ Leave out the test deposits of exactly 999,999,999.`,
 
   apply: {
     exercise: { id: 's6-a1', skill: 'aggregate', level: 'independent', title: "Sari's method table",
+      says: { from: 'Sari', text: 'This is the table I need. And I will not add up the customers column, I promise.' },
       prompt: `Make the table that goes into the board deck. For **completed rupiah** deposits, without the 999,999,999 test deposits, show:
 
 - [[method]], with [[unknown]] when it is empty

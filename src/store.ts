@@ -103,3 +103,6 @@ export function exportBackup() {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
+
+/** The numbers of the closed cases. */
+export const doneCases = (s: Pick<Progress, 'done'>) => Object.keys(s.done).filter((k) => k[0] === 's').map((k) => Number(k.slice(1)));

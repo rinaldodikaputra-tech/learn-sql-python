@@ -3,11 +3,13 @@
 lesson({
   id: 21, lang: 'python',
   title: 'First steps in Python',
+  case: 'The same numbers every Monday',
   goal: 'save values in variables, calculate with them, print a clear sentence, and read an error message.',
 
   story: {
     from: 'Tito', role: 'Data team',
     text: 'Every Monday, Sari asks for the same numbers, and every Monday somebody builds them again by hand. A small Python script could do it in a second. Shall we get you to the point where you can write it?',
+    thanks: 'Sari liked your explanation, and wants to try it too. Let us go one step further next time.',
   },
 
   learn: [
@@ -137,6 +139,7 @@ check("It prints", _stdout.strip(), "Deposit rate: 39.9%")`,
 check("It prints", _stdout.strip(), "Open rate: 40.8%")`, why: 'The same three steps: values, calculation, sentence.', wrong: [{ code: 'open_rate = 122 / 299\nprint(f"Open rate: {open_rate:.1f}%")', note: 'not times 100' }] } },
 
     { id: 's21-e4', skill: 'pybasics', level: 'fix', title: 'Text plus a number',
+      says: { from: 'Tito', text: 'Python stopped you, and that is a favour. The quiet mistakes are the dangerous ones.' },
       prompt: `This should add a new deposit to the balance and print [[New balance: 1250000]]. Run it, read the error, and fix it.
 
 Leave the first line as it is. Values that come from a file or a form are often text like this.`,
@@ -198,6 +201,7 @@ check("It prints", _stdout.strip(), "You receive Rp57,485")`, why: '0.2% is 0.00
 
   apply: {
     exercise: { id: 's21-a1', skill: 'pybasics', level: 'independent', title: "Sari's Monday message",
+      says: { from: 'Sari', text: 'I changed two numbers and got a new message. Is it really that easy?' },
       prompt: `Write a script that prints Sari's message for last week. She will change the numbers at the top every Monday.
 
 Start with [[this_week]] = 128500000 and [[last_week]] = 119000000 (deposits in rupiah). Calculate [[change]] and [[change_pct]] (percentage of last week), then print these two lines:
@@ -224,6 +228,7 @@ check("Line 2", _lines[1] if len(_lines) > 1 else "", "Change: Rp9,500,000 (8.0%
       similar: { prompt: 'The same for new users: [[this_week]] = 84, [[last_week]] = 96. Calculate [[change]] and [[change_pct]], then print [[New users: 84]] and [[Change: -12 (-12.5%)]] on two lines.', starter: '', solution: 'this_week = 84\nlast_week = 96\nchange = this_week - last_week\nchange_pct = 100 * change / last_week\nprint(f"New users: {this_week}")\nprint(f"Change: {change} ({change_pct:.1f}%)")', tests: `check("change_pct", change_pct, -12.5)
 check("The two lines", _lines, ["New users: 84", "Change: -12 (-12.5%)"])`, why: 'A negative change gets its minus sign by itself.', wrong: [{ code: 'this_week = 84\nlast_week = 96\nchange = last_week - this_week\nchange_pct = 100 * change / last_week\nprint(f"New users: {this_week}")\nprint(f"Change: {change} ({change_pct:.1f}%)")', note: 'the wrong way round' }] } },
     explain: {
+      to: 'Sari',
       prompt: `Sari asks: "What is a variable, and why not just type the number?" Answer in 2 or 3 sentences, without technical words.`,
       model: `A variable is a name for a value, like a label on a box. If I use the name everywhere, I only have to change the number in one place, at the top, and the rest of the script follows. It also makes the calculation readable: "change divided by last week" says more than two long numbers.` },
   },

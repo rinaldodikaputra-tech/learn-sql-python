@@ -66,8 +66,8 @@ export interface NormalLesson extends Common {
   warmup?: Recall[];
   learn: Block[];
   practice: Exercise[];
-  /** "template" fills the text box to start with. */
-  apply: { exercise: Exercise; explain: { prompt: string; model: string; template?: string } };
+  /** "template" fills the text box to start with. "to" is who the message is for, if it is not the person who sent the case. */
+  apply: { exercise: Exercise; explain: { prompt: string; model: string; template?: string; to?: string } };
 }
 export type Lesson = NormalLesson | TestLesson;
 export const TEST_SECONDS = 35 * 60;

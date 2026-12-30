@@ -3,11 +3,13 @@
 lesson({
   id: 24, lang: 'python',
   title: 'Dictionaries',
+  case: 'Why identity checks fail',
   goal: 'store values under a name, look them up, and count things by group.',
 
   story: {
     from: 'Dewi', role: 'Product',
     text: 'I have a list of the reasons why identity checks failed. I want to know how often each reason appears. And by the way, some new checks use reasons that are not on my old list.',
+    thanks: 'That helps. When I ask you for something, I will say if I want to look something up or go through everything.',
   },
 
   learn: [
@@ -138,6 +140,7 @@ for d in deposits:
       similar: { prompt: 'Add up the [[quantity]] for each [[ticker]] in the dictionary [[shares]].', starter: 'trades = [\n    {"ticker": "KOPI", "quantity": 100},\n    {"ticker": "LAUT", "quantity": 40},\n    {"ticker": "KOPI", "quantity": 25},\n]\n', solution: 'trades = [\n    {"ticker": "KOPI", "quantity": 100},\n    {"ticker": "LAUT", "quantity": 40},\n    {"ticker": "KOPI", "quantity": 25},\n]\nshares = {}\nfor t in trades:\n    shares[t["ticker"]] = shares.get(t["ticker"], 0) + t["quantity"]', tests: 'check("shares", shares, {"KOPI": 125, "LAUT": 40})', why: 'The same pattern again. It is worth learning by heart.', wrong: [{ code: 'trades = [{"ticker": "KOPI", "quantity": 100}, {"ticker": "LAUT", "quantity": 40}, {"ticker": "KOPI", "quantity": 25}]\nshares = {}\nfor t in trades:\n    shares[t["ticker"]] = t["quantity"]', note: 'keeps only the last quantity' }] } },
 
     { id: 's24-e4', skill: 'pybasics', level: 'fix', title: 'The missing key',
+      says: { from: 'Dewi', text: 'A reason I have never seen, and your script did not hide it. Good, I will find out what it means.' },
       prompt: `This makes a readable list of the reasons. It stops, because the last code has no label.
 
 Fix it so that [[readable]] contains the label if there is one, and otherwise the text [[unknown: too_dark]] with the code itself in it.`,
@@ -186,6 +189,7 @@ check("top_count", top_count, 31)`,
 
   apply: {
     exercise: { id: 's24-a1', skill: 'pybasics', level: 'independent', title: 'A small report for Dewi',
+      says: { from: 'Dewi', text: 'Short and clear. I can see at once which reason we should fix first.' },
       prompt: `Each check is a dictionary. For the **rejected** checks only, count the reasons in the dictionary [[counts]]. If the reason is None, count it under the key "no reason given".
 
 Then print one line for each reason, such as [[blurry_photo: 2]].`,

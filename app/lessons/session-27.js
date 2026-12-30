@@ -3,6 +3,7 @@
 lesson({
   id: 27, lang: 'python',
   title: 'Files',
+  case: 'A file for Excel',
   goal: 'read a CSV file line by line, turn text into numbers, and write a result to a new file.',
 
   // Extra practice files for this session. The practice tables (users.csv, kyc.csv and so on) are always there too.
@@ -28,6 +29,7 @@ Send Dewi the reasons
   story: {
     from: 'Bayu', role: 'Compliance',
     text: 'You counted the rejection reasons from a short list. The real list is a file with thousands of rows, and I need the counts back as a file that I can open in Excel.',
+    thanks: 'I see. The file does not know what a number is, so somebody has to say it. Thank you for the plain words.',
   },
 
   learn: [
@@ -154,6 +156,7 @@ print(open_refs)`,
       similar: { prompt: 'From [[targets.csv]], collect the names of the teams in the list [[teams]], in capital letters. [[text.upper()]] gives capital letters.', starter: '', solution: 'import csv\n\nteams = []\nwith open("targets.csv") as f:\n    for row in csv.DictReader(f):\n        teams.append(row["team"].upper())', tests: 'check("teams", teams, ["GROWTH", "PRODUCT", "FINANCE"])', why: 'Every value is text, so you can use .upper() and .strip() on it directly.', wrong: [{ code: 'import csv\nteams = []\nwith open("targets.csv") as f:\n    for row in csv.DictReader(f):\n        teams.append(row["team"])', note: 'not in capital letters' }] } },
 
     { id: 's27-e3', skill: 'files', level: 'fix', title: 'Growth missed its target?',
+      says: { from: 'Bayu', text: 'A wrong answer without any warning. I will ask every script about this from now on.' },
       prompt: `This script lists the teams that reached their target. In the file, growth has a target of 900 and reached 1,100. But the script says that growth missed it, and that product, with 950 of 1,000, reached it.
 
 There is no error message. Find the reason and fix it.`,
@@ -230,6 +233,7 @@ check("Its lines", open("summary.csv").read().split() if os.path.exists("summary
 
   apply: {
     exercise: { id: 's27-a1', skill: 'files', level: 'independent', title: "Bayu's file",
+      says: { from: 'Bayu', text: 'It opened in Excel, and the counts are right. I checked.' },
       prompt: `Read the practice file [[kyc.csv]]. For the rows with the status **rejected**, count each [[reject_reason]] in the dictionary [[counts]].
 
 Then write [[reject_reasons.csv]] with the header [[reason,count]] and one line for each reason.`,

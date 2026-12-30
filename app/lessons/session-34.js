@@ -3,6 +3,7 @@
 lesson({
   id: 34, lang: 'python',
   title: 'Charts and cross-checks',
+  case: 'One chart for the board',
   goal: 'draw a chart that tells the truth, and prove your number with a second method.',
 
   files: {
@@ -23,6 +24,7 @@ lesson({
   story: {
     from: 'Sari', role: 'Finance',
     text: 'The board meets on Thursday. I need one chart of our deposits, and I need to know that the numbers in it are right. Last quarter, the chart and the table on the same page did not match.',
+    thanks: 'The chart and the table show the same number, and I can say why. That is all I wanted for Thursday.',
   },
 
   learn: [
@@ -155,6 +157,7 @@ check("Y label", c["ylabel"], "Users")`,
       similar: { prompt: 'Draw the number of deposits for each [[status]] as bars, largest first, with a title and the y label "Deposits".', starter: 'import pandas as pd\nimport matplotlib.pyplot as plt\n\ndeposits = pd.read_csv("deposits.csv")\n', solution: 'import pandas as pd\nimport matplotlib.pyplot as plt\n\ndeposits = pd.read_csv("deposits.csv")\ncounts = deposits["status"].value_counts()\nfig, ax = plt.subplots(figsize=(6, 3.5))\nax.bar(counts.index, counts.values)\nax.set_title("Most deposits are completed")\nax.set_ylabel("Deposits")\nplt.show()', tests: 'c = _chart()\ncheck("The bars", c["bars"], [2243, 200, 94])\ncheck("It has a title", c["title"] != "", True)\ncheck("Y label", c["ylabel"], "Deposits")', why: 'Bars from largest to smallest are easy to read.', wrong: [{ code: 'import pandas as pd\nimport matplotlib.pyplot as plt\ndeposits = pd.read_csv("deposits.csv")\ncounts = deposits["status"].value_counts().sort_index()\nfig, ax = plt.subplots()\nax.bar(counts.index, counts.values)\nax.set_ylabel("Deposits")', note: 'no title' }] } },
 
     { id: 's34-e3', skill: 'charts', level: 'fix', title: 'A chart that exaggerates',
+      says: { from: 'Sari', text: 'The first version looked better and said less. I will take the honest one.' },
       prompt: `Somebody made this for the board. The numbers are correct, but October looks **four times** as high as September. In fact it is 23% higher.
 
 Fix the axis. Then change the title, so that it says how much higher October is: it must contain [[23%]].`,
@@ -243,6 +246,7 @@ check("The number is calculated, not typed", "total = 425500000" not in _code.re
 
   apply: {
     exercise: { id: 's34-a1', skill: 'charts', level: 'independent', title: 'The chart for the board',
+      says: { from: 'Sari', text: 'Rp3,607,150,000 in the chart, in the table and in my books.' },
       prompt: `Make the chart for Sari: the deposits of each month of 2026, in **million rupiah**.
 
 - Clean data: each [[reference]] once, completed, IDR, without 999,999,999. Months in Jakarta time.

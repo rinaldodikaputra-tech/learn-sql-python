@@ -3,11 +3,13 @@
 lesson({
   id: 3,
   title: 'Sorting and calculating',
+  case: 'The wrong top ten',
   goal: 'put rows in order, find the real top 10, and calculate new columns.',
 
   story: {
     from: 'Bayu', role: 'Compliance',
     text: 'Your review list helped. Now I need the ten biggest deposits. A colleague sent me ten, but I keep finding bigger ones that are not on the list. What went wrong?',
+    thanks: 'Understood. A top ten without sorting is only ten rows. I will send that sentence to my colleague.',
   },
 
   learn: [
@@ -101,6 +103,7 @@ Show [[trade_id]] and a new column called [[trade_value]]: the quantity times th
       similar: { prompt: 'Do the same for **instrument 8** (Mentari Bank): [[trade_id]] and [[trade_value]], the 5 largest first.', starter: '', ordered: true, checkNames: true, solution: 'SELECT trade_id, quantity * price AS trade_value FROM trades WHERE instrument_id = 8 ORDER BY trade_value DESC LIMIT 5', why: 'Same recipe: filter, calculate, sort, limit.', wrong: [{ code: 'SELECT trade_id, quantity * price AS trade_value FROM trades WHERE instrument_id = 8 LIMIT 5', note: 'not sorted' }] } },
 
     { id: 's3-e4', skill: 'sort', level: 'fix', title: 'The top 10 that is not a top 10',
+      says: { from: 'Bayu', text: 'The same amount, ten times. I do not believe in that kind of customer.' },
       prompt: `This is the query Bayu's colleague used for "the ten biggest deposits". It runs, but the list is wrong.
 
 Fix it: the **10 largest completed rupiah deposits**, largest first. If amounts are equal, the lower [[deposit_id]] comes first.`,
@@ -135,6 +138,7 @@ Show [[user_id]], [[email]] and [[is_test]] for **every** user with that ending.
 
   apply: {
     exercise: { id: 's3-a1', skill: 'sort', level: 'independent', title: 'The real top 10',
+      says: { from: 'Bayu', text: 'Rp20,000,000. That I can believe. Thank you for checking who was on the list first.' },
       prompt: `Give Bayu the ten biggest deposits from **real** customers. Every test deposit is exactly 999,999,999, so leave that amount out.
 
 Show [[deposit_id]], [[user_id]] and [[amount]] for the **10 largest completed rupiah deposits**, largest first. If amounts are equal, the lower [[deposit_id]] comes first.`,

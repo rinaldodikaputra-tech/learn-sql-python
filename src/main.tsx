@@ -4,6 +4,7 @@ import './styles.css';
 import './world/world.css';
 import { sqlStatus, startSql } from './engines/sql.ts';
 import { lessons, loadLessons } from './lessons.ts';
+import { PLACES, PlacesBar } from './components/TopBar.tsx';
 import { moveTo } from './world/move.ts';
 import { CatchupScreen } from './screens/Catchup.tsx';
 import { CurriculumScreen } from './screens/Curriculum.tsx';
@@ -12,9 +13,8 @@ import { PlaygroundScreen } from './screens/Playground.tsx';
 import { ProgressScreen } from './screens/Progress.tsx';
 import { SessionScreen } from './screens/Session.tsx';
 import { TodayScreen } from './screens/Today.tsx';
-import { loadProgress, saveFailed, update, useProgress } from './store.ts';
+import { loadProgress, saveFailed, useProgress } from './store.ts';
 
-const NAV = [['today', 'Today'], ['curriculum', 'Curriculum'], ['playground', 'Playground'], ['progress', 'Progress'], ['notes', 'Notes']] as const;
 const route = () => location.hash.replace(/^#\//, '') || 'today';
 
 function App() {
@@ -24,16 +24,10 @@ function App() {
   useEffect(() => { const f = () => { const to = route(); moveTo(() => { setPath(to); scrollTo(0, 0); }); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
   useEffect(() => { if (settings.theme === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = settings.theme; }, [settings.theme]);
   const [screen, arg] = path.split('/');
-  // The desk and the cases are places of their own. The other screens still have the plain bar on top.
-  const lesson = screen === 'session' ? lessons.get(Number(arg)) : undefined;
-  const inWorld = !NAV.slice(1).some(([id]) => id === screen) && screen !== 'catchup' && (screen !== 'session' || (lesson && lesson.kind !== 'test'));
+  // The desk, a case and a catch-up day have their own frame.
+  const bar = PLACES.some(([id]) => id === screen) || (screen === 'session' && !lessons.has(Number(arg)));
   return <>
-    {!inWorld && <header className="bar">
-      <a className="brand" href="#/today">Kancil <span>SQL and Python</span></a>
-      <nav aria-label="Main">{NAV.map(([id, name]) => <a key={id} href={`#/${id}`} aria-current={screen === id ? 'page' : undefined}>{name}</a>)}</nav>
-      <label className="theme"><span className="sr">Colours</span><select value={settings.theme} onChange={(e) => update((s) => ({ settings: { ...s.settings, theme: e.target.value as typeof settings.theme } }))}>
-        <option value="system">Match laptop</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-    </header>}
+    {bar && <PlacesBar here={screen} />}
     {saveFailed && <div className="panel bad strip">This browser is not letting the app save. Export a backup from the Progress screen before you close it.</div>}
     {sql === 'failed' && <div className="panel bad strip">The SQL engine could not start. Check that the whole folder was unzipped, then refresh. The app needs a recent Chrome or Edge.</div>}
     {screen === 'session' ? <SessionScreen id={Number(arg)} /> : screen === 'catchup' ? <CatchupScreen key={arg} n={Number(arg)} /> : screen === 'curriculum' ? <CurriculumScreen /> : screen === 'playground' ? <PlaygroundScreen />

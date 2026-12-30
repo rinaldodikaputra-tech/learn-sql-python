@@ -27,21 +27,7 @@ function Question({ r, a, answer }: { r: Recall; a: number | undefined; answer: 
   </>;
 }
 
-/** All recall questions in one list, and sometimes one short query. Button(s) to move on are passed in. */
-export function Warmup({ ids, title = 'Warm-up', children }: { ids: string[]; title?: string; children?: ReactNode }) {
-  const { items, code } = split(ids);
-  const { answers, answer } = useAnswers();
-  return <><div className="narrow">
-    <h2>{title}</h2>
-    <p className="quiet">Answer from memory. A wrong answer is useful: that question comes back first next time.</p>
-    <ol className="recall">{items.map((r) => <li key={r.id}><Question r={r} a={answers[r.id]} answer={answer} /></li>)}</ol>
-  </div>
-    {code.map((p) => <section key={p.id} className="extra"><h2>One short query</h2><ExerciseView ex={p} onSolved={() => payTarget(p.skill)} /></section>)}
-    {children && <div className="row foot">{children}</div>}
-  </>;
-}
-
-/** The same questions one at a time. "onAt" says how many are behind you, "end" is shown when they are all done. */
+/** Recall questions one at a time, and sometimes one short query. "onAt" says how many are behind you, "end" is shown when they are all done. */
 export function WarmupCards({ ids, onAt, end }: { ids: string[]; onAt: (done: number, total: number, wide: boolean) => void; end: ReactNode }) {
   const { items, code } = split(ids);
   const { answers, answer } = useAnswers();

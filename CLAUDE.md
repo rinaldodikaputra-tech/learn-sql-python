@@ -48,7 +48,7 @@ Working level is enough. Go deep on common tasks and skip rare topics.
 - The visual `{ kind: 'steps', title, code, notes }` runs short code line by line: at most 40 steps and 46 characters per line.
 - In lesson text, a code block that contains empty lines ends with a line `ENDCODE`.
 - Every run starts with fresh copies of the practice files, so learner code cannot break them.
-- Script mode (Playground, Python tab) opens .py, CSV and Excel files from the laptop. They stay in the browser tab and are never uploaded. Keep the warning about real company and customer data.
+- Script mode (Free practice, Python tab) opens .py, CSV and Excel files from the laptop. They stay in the browser tab and are never uploaded. Keep the warning about real company and customer data.
 
 ## Story and data
 - The learner is a new analyst at Kancil, a fictional app. 2-3 sentences of story per session, building towards the capstone: should the deposit-reminder push go to every new user?
@@ -92,12 +92,14 @@ These rules replace all earlier ones. The redesign lives on the branch `redesign
 - `world.css` has the layout of every scene. Colours for text and surfaces are the shared tokens in `styles.css`, so light and dark mode work everywhere. The code editor is always dark.
 - `City.tsx` (the window and the tower), `People.tsx` (portraits, one-line characters, standard replies), `Rows.tsx` (results whose rows can move), `time.ts` (light by the hour), `move.ts` (`moveTo()` for every change of scene; any click, key or scroll skips it).
 - `ExerciseView` has the question, code and hints on the left, and results and answers on the right.
-- Optional lesson keys: `case` (case name), `story.thanks` (reply when the case is closed), and on an exercise `says: { from, text }` (a colleague reacts to a right answer) and `clip: 'column'` (after a right answer, rows with the same value in that column move together). Without them, standard texts are used.
+- `src/components/TopBar.tsx` has the two bars: `TopBar` for a case, a test or a catch-up day, `PlacesBar` for Cases, Free practice, Notes and Progress. `CaseClosed.tsx` ends every case and every test.
+- Test questions, catch-up practice and Free practice use the same layout as an exercise: question and code on the left, results on the right.
+- Lesson keys for the story: `case` (case name), `story.thanks` (reply after the learner's message), `explain.to` (who the message is for, if it is not the person who sent the case), and on an exercise `says: { from, text }` (a colleague reacts to a right answer) and `clip: 'column'` (after a right answer, rows with the same value in that column move together). Give every new session a `case`, a `thanks` and about two `says`. Without them, standard texts are used.
 - Saved progress keeps `step` 0-3. `briefed` and `board` are optional extras.
 
 **How to judge it.** Use the frontend-design skill. Do not install browser tools or MCP servers. To see the app, ask the learner for screenshots and name the exact screens. Never say that something looks good without having seen it. No new lessons during the redesign.
 
-**Order of the redesign.** (1) Review and honest critique. (2) Three clickable mockups with real session 1 content, then stop for a choice. (3) Session 1 in full, self-review, then stop until it is approved. (4) Roll out everywhere, run all tests, commit, and give a short checklist to check by eye.
+**Order of the redesign.** (1) Review and honest critique. (2) Three clickable mockups with real session 1 content, then stop for a choice. (3) Session 1 in full, self-review, then stop until it is approved. (4) Roll out everywhere, run all tests, commit, and give a short checklist to check by eye. All four steps are done.
 
 ## Technical rules
 - The app must open by double-clicking `app/index.html`, offline, with no server. So: no module scripts, no `fetch` of local files, and engine files are packed as scripts.

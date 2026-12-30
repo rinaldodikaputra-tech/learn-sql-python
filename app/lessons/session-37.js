@@ -3,6 +3,7 @@
 lesson({
   id: 37, lang: 'python',
   title: 'JSON and APIs',
+  case: 'Only ten payouts?',
   goal: 'ask another system for data, collect every page, and deal with errors, keys and limits.',
 
   // The practice API. It behaves like a real one, but it lives inside the app and needs no internet.
@@ -37,6 +38,7 @@ web.site("api.kancil.test", api)`,
   story: {
     from: 'Tito', role: 'Data team',
     text: 'Our partners stopped sending files. Now there is an API with all the payouts. Last week somebody pulled the data and reported ten payouts. There were more than twenty.',
+    thanks: 'Good answer. A result that looks complete is the hardest one to doubt.',
   },
 
   learn: [
@@ -181,6 +183,7 @@ rates`,
       similar: { prompt: 'Load **page 3** of [[https://api.kancil.test/v1/payouts]] (the list is under [[data]]) into a DataFrame called [[page3]].', starter: 'import requests\nimport pandas as pd\n', solution: 'import requests\nimport pandas as pd\nr = requests.get("https://api.kancil.test/v1/payouts", params={"page": 3}, timeout=10)\nr.raise_for_status()\npage3 = pd.DataFrame(r.json()["data"])', table: 'page3', why: 'params builds the address for you.', wrong: [{ code: 'import requests\nimport pandas as pd\nr = requests.get("https://api.kancil.test/v1/payouts", timeout=10)\npage3 = pd.DataFrame(r.json()["data"])', note: 'page 1' }] } },
 
     { id: 's37-e3', skill: 'apis', level: 'fix', title: 'Only ten payouts?',
+      says: { from: 'Tito', text: '23 of 23. The check at the end is worth more than all the lines above it.' },
       prompt: `This is the script from last week. It reports 10 payouts, but the API says that there are more. Fix it, so that [[rows]] has the payouts of **all** pages.`,
       starter: `import requests
 
@@ -243,6 +246,7 @@ print(cities)`,
 
   apply: {
     exercise: { id: 's37-a1', skill: 'apis', level: 'independent', title: 'All payouts, politely',
+      says: { from: 'Tito', text: 'All the pages, and you were polite to their server. They will not block us.' },
       prompt: `The real address is [[https://api.kancil.test/v1/limited/payouts]]. It needs the key [[demo-key]], and allows **one request per second**.
 
 - Collect the payouts of all pages. Wait 1 second between two requests.

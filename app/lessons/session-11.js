@@ -3,11 +3,13 @@
 lesson({
   id: 11,
   title: 'Join traps',
+  case: 'A part bigger than the whole',
   goal: 'notice when a join has multiplied your rows, and get the right total anyway.',
 
   story: {
     from: 'Maya', role: 'Growth',
     text: 'Great news! I joined deposits with our push notifications, and people we messaged put in Rp7.1 billion. But Sari says that the whole company received only Rp3.66 billion. How can a part be bigger than the whole?',
+    thanks: 'I had already told two people about the 7.1 billion. I am calling them now, and this time I can explain it.',
   },
 
   learn: [
@@ -97,6 +99,7 @@ Which campaign was sent twice to some people?`,
       similar: { prompt: 'For each [[sector]] of [[instruments]], show the number of [[trades]] and the number of different [[traders]].', starter: '', solution: 'SELECT i.sector, COUNT(*) AS trades, COUNT(DISTINCT t.user_id) AS traders FROM trades AS t JOIN instruments AS i ON i.instrument_id = t.instrument_id GROUP BY i.sector', why: 'instrument_id is unique in instruments, so the join adds no rows.', wrong: [{ code: 'SELECT i.sector, COUNT(*) AS trades, COUNT(t.user_id) AS traders FROM trades AS t JOIN instruments AS i ON i.instrument_id = t.instrument_id GROUP BY i.sector', note: 'traders counted more than once' }] } },
 
     { id: 's11-e5', skill: 'jointraps', level: 'fix', title: 'A total that is almost five times too high',
+      says: { from: 'Tito', text: 'Now you have seen the most expensive mistake in SQL. It gives no error, only a wonderful number.' },
       prompt: `This should show the total of **completed rupiah** deposits (without test deposits) made by **users who have traded**. It returns Rp13.3 billion, while the whole company received Rp3.66 billion.
 
 Find the cause and fix it.`,
@@ -121,6 +124,7 @@ Show [[deposit_id]] and [[created_at]] for **USD** deposits (any status) that fi
 
   apply: {
     exercise: { id: 's11-a1', skill: 'jointraps', level: 'independent', title: "Maya's real number",
+      says: { from: 'Maya', text: 'Rp3,091,100,000. Less exciting, but Sari will not laugh at me.' },
       prompt: `Give Maya the right numbers for **people who received at least one push**. In one row, show:
 
 - [[depositors]]: how many different people made a deposit

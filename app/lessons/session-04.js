@@ -3,11 +3,13 @@
 lesson({
   id: 4,
   title: 'Empty values',
+  case: '187 missing users',
   goal: 'find empty values, and stop them from silently disappearing from your results.',
 
   story: {
     from: 'Maya', role: 'Growth',
     text: 'I pay for social media ads. 773 users came from them and 2,040 did not. That makes 2,813, but we have 3,000 users. Where are the other 187?',
+    thanks: 'So they were there all the time, and nobody had labelled them. I will show "unknown" as its own line from now on.',
   },
 
   learn: [
@@ -98,6 +100,7 @@ Finance confirmed: an empty [[fee_idr]] means that no fee was charged, so count 
       similar: { prompt: 'Do the same for **instrument 15**: [[trade_id]] and [[total_idr]], counting an empty fee as 0.', starter: '', checkNames: true, solution: 'SELECT trade_id, quantity * price + COALESCE(fee_idr, 0) AS total_idr FROM trades WHERE instrument_id = 15', why: 'Replace first, then add.', wrong: [{ code: 'SELECT trade_id, quantity * price + fee_idr AS total_idr FROM trades WHERE instrument_id = 15', note: 'empty totals' }] } },
 
     { id: 's4-e5', skill: 'nulls', level: 'fix', title: 'The query that finds nothing',
+      says: { from: 'Tito', text: 'It ran, it was empty, and it was wrong. Always ask an empty result if it is really true.' },
       prompt: `This should list **completed** deposits with **no method**. It runs without an error, but returns no rows at all.
 
 A colleague says: "Great, so there are none." Fix the query and check.`,
@@ -120,6 +123,7 @@ A colleague says: "Great, so there are none." Fix the query and check.`,
 
   apply: {
     exercise: { id: 's4-a1', skill: 'nulls', level: 'independent', title: 'Everyone outside paid social',
+      says: { from: 'Maya', text: '659, and not 608. I would have left out 51 people without knowing it.' },
       prompt: `Maya wants to know who did **not** come from paid social ads, including people we know nothing about. Start with **iPhone** users ([[ios]]).
 
 Show [[user_id]] and a column called [[channel]], with the word [[unknown]] instead of a blank.`,

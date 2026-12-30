@@ -3,11 +3,13 @@
 lesson({
   id: 12,
   title: 'Building a query in steps',
+  case: 'The average customer',
   goal: 'break a hard question into small named steps that you can check one at a time.',
 
   story: {
     from: 'Sari', role: 'Finance',
     text: 'The average deposit is Rp1.74 million, so a colleague wrote that "an average customer puts in Rp1.74 million". That does not sound right, because many customers deposit more than once. What does one customer really put in?',
+    thanks: 'Two averages, two questions. I will write the question next to the number, so nobody mixes them up again.',
   },
 
   learn: [
@@ -113,6 +115,7 @@ Show [[user_id]], [[deposits]] (number of **completed** deposits) and [[trades]]
       similar: { prompt: 'Show [[user_id]], [[submissions]] (rows in [[kyc]]) and [[pushes]] (rows in [[push_sends]]) for users who have both.', starter: '', solution: 'WITH k AS (SELECT user_id, COUNT(*) AS submissions FROM kyc GROUP BY user_id), p AS (SELECT user_id, COUNT(*) AS pushes FROM push_sends GROUP BY user_id) SELECT k.user_id, k.submissions, p.pushes FROM k JOIN p ON p.user_id = k.user_id', why: 'One row per user on both sides, then join.', wrong: [{ code: 'SELECT k.user_id, COUNT(*) AS submissions, COUNT(*) AS pushes FROM kyc AS k JOIN push_sends AS p ON p.user_id = k.user_id GROUP BY k.user_id', note: 'joined first, so both counts are multiplied' }] } },
 
     { id: 's12-e5', skill: 'cte', level: 'fix', title: 'The mistake in the middle',
+      says: { from: 'Tito', text: 'You see why I like to give every step a name. A mistake has nowhere to hide.' },
       prompt: `A colleague wrote this to find the average total for each customer, for **completed rupiah deposits without test deposits**. The brackets are correct and it runs, but the answer is wrong.
 
 Find what the inner query lets through, and fix it.`,
@@ -136,6 +139,7 @@ Find what the inner query lets through, and fix it.`,
 
   apply: {
     exercise: { id: 's12-a1', skill: 'cte', level: 'independent', title: 'What is a customer worth, by channel?',
+      says: { from: 'Sari', text: 'Referral brings many people, and each one brings less. That will be an interesting talk with Maya.' },
       prompt: `For each [[signup_channel]], show the number of depositing [[customers]] and [[average_idr]]: the average **total** that one customer put in.
 
 Use completed rupiah deposits without test deposits. Sort by the average, highest first.`,

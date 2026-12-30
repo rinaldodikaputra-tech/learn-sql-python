@@ -3,11 +3,13 @@
 lesson({
   id: 2,
   title: 'Keeping only the rows you need',
+  case: 'The list nobody trusts',
   goal: 'filter a table with one or several conditions, and check that the filter did what you meant.',
 
   story: {
     from: 'Bayu', role: 'Compliance',
     text: 'I review large deposits every week. The list I was given mixes failed payments with real ones, so I cannot trust it. Can you build me a list with only the deposits I need to check?',
+    thanks: 'Clear. I have thrown the old list away. Next time a list looks wrong, I will ask to see the brackets.',
   },
 
   learn: [
@@ -107,6 +109,7 @@ Show [[user_id]] and [[city]] for users in **Surabaya, Bandung or Medan**.`,
       similar: { prompt: 'Show [[deposit_id]], [[amount]] and [[status]] for **failed** deposits from **100,000 to 500,000**, including both ends.', starter: '', solution: "SELECT deposit_id, amount, status FROM deposits WHERE amount BETWEEN 100000 AND 500000 AND status = 'failed'", why: 'BETWEEN includes both ends.', wrong: [{ code: "SELECT deposit_id, amount, status FROM deposits WHERE amount BETWEEN 100000 AND 500000 OR status = 'failed'", note: 'OR instead of AND' }] } },
 
     { id: 's2-e5', skill: 'where', level: 'fix', title: 'The list that Bayu does not trust',
+      says: { from: 'Bayu', text: 'From 246 rows to 128. So almost half of my reading was for nothing.' },
       prompt: `This should list **e-wallet** deposits that **failed or are still pending**. It runs, but Bayu spotted bank transfers in it.
 
 Run it, find the wrong rows, then fix the filter.`,
@@ -131,6 +134,7 @@ From [[kyc]], show [[kyc_id]], [[user_id]] and [[reject_reason]] for submissions
 
   apply: {
     exercise: { id: 's2-a1', skill: 'where', level: 'independent', title: 'The weekly review list',
+      says: { from: 'Bayu', text: 'Good. Every row on this list has a reason to be there. I will start reading today.' },
       prompt: `Build the list Bayu asked for. Show [[deposit_id]], [[user_id]], [[amount]] and [[method]] for deposits that are:
 
 - completed
