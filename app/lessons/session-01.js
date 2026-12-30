@@ -3,11 +3,13 @@
 lesson({
   id: 1,
   title: 'Reading a table',
+  case: '2,537 people?',
   goal: 'open any table, choose the columns you need, and say what one row stands for.',
 
   story: {
     from: 'Maya', role: 'Growth',
     text: 'Welcome to Kancil! The deposits table has 2,537 rows, so I told the team that 2,537 people have deposited. Someone just asked if I am sure. Can you look at the table and tell me?',
+    thanks: 'Thank you! I will tell the team that 2,537 counts deposits, not people. Next time I will ask what one row is before I share a number.',
   },
 
   warmup: [
@@ -105,6 +107,7 @@ From [[push_campaigns]], show [[name]] with the heading [[campaign]], [[goal]] a
       similar: { prompt: 'From [[experiments]], show [[name]] with the heading [[experiment]] and [[started_on]] with the heading [[first_day]].', starter: '', checkNames: true, solution: 'SELECT name AS experiment, started_on AS first_day FROM experiments', why: 'Real name, AS, new heading.', wrong: [{ code: 'SELECT name, started_on FROM experiments', note: 'not renamed' }] } },
 
     { id: 's1-e5', skill: 'select', level: 'fix', title: 'One column is missing',
+      says: { from: 'Tito', text: 'Good eye. There was no error at all, and that is why this one fools people.' },
       prompt: `A colleague wanted the [[ticker]] and the [[name]] of every instrument. The query runs without an error, but the result is wrong.
 
 Run it, look closely at the heading, then fix it.`,
@@ -115,7 +118,8 @@ Run it, look closely at the heading, then fix it.`,
       wrong: [{ code: 'SELECT ticker AS name FROM instruments', note: 'same problem, written in full' }, { code: 'SELECT name FROM instruments', note: 'the other column is lost' }],
       similar: { prompt: 'This should show [[user_id]], [[city]] and [[device]] for every user. Fix it.', starter: 'SELECT user_id, city device\nFROM users', solution: 'SELECT user_id, city, device\nFROM users', why: 'Count your columns, then count your commas: there is always one comma fewer.', wrong: [{ code: 'SELECT user_id, city AS device FROM users', note: 'a comma is still missing' }] } },
 
-    { id: 's1-e6', skill: 'select', level: 'independent', title: 'Is one row one user?',
+    { id: 's1-e6', skill: 'select', level: 'independent', title: 'Is one row one user?', clip: 'user_id',
+      says: { from: 'Maya', text: 'Oh. The same people, twice! So I told everyone a number of deposits.' },
       prompt: `Time to test Maya's claim. You want to see whether the same user appears more than once in [[deposits]].
 
 Show [[user_id]] and [[deposit_id]] for the **first 25 rows**. Then look for a user number that repeats.`,
@@ -129,6 +133,7 @@ Show [[user_id]] and [[deposit_id]] for the **first 25 rows**. Then look for a u
 
   apply: {
     exercise: { id: 's1-a1', skill: 'select', level: 'independent', title: 'A sample for Maya',
+      says: { from: 'Maya', text: 'Perfect, I can put this in front of the team. Can you also write me what it means?' },
       prompt: `Maya wants to show the team what a deposit record looks like.
 
 From [[deposits]], show the **first 15 rows** with these headings, in this order: [[customer]] (the user's number), [[reference]], [[amount]], [[status]].`,

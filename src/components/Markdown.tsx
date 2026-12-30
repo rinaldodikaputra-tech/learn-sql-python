@@ -13,6 +13,6 @@ export function Markdown({ md }: { md: string }) {
     if (lines[0] === 'CODE') return <pre key={i} className="code">{b.trim().split('\n').slice(1).join('\n')}</pre>;
     if (lines.every((l) => /^- /.test(l))) return <ul key={i}>{lines.map((l, j) => <li key={j}>{inline(l.slice(2))}</li>)}</ul>;
     if (lines.every((l) => /^\d+\. /.test(l))) return <ol key={i}>{lines.map((l, j) => <li key={j}>{inline(l.replace(/^\d+\. /, ''))}</li>)}</ol>;
-    return <p key={i}>{inline(lines.join(' '))}</p>;
+    return <p key={i} className={/^\*\*[^*]+\*\*$/.test(b.trim()) ? 'lead-in' : undefined}>{inline(lines.join(' '))}</p>;
   })}</div>;
 }

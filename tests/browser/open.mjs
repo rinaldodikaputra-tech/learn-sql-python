@@ -15,7 +15,7 @@ export async function openApp({ hash = '', now, ...context } = {}) {
   page.setDefaultTimeout(20_000);
   if (now) await page.clock.setFixedTime(new Date(now));
   await page.goto(url + hash);
-  await page.waitForFunction(() => window.__tests && document.querySelector('header.bar'));
+  await page.waitForFunction(() => window.__tests && document.querySelector('#root main'));
   return { browser, ctx, page, errors, url };
 }
 let failed = 0;

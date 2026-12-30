@@ -3,6 +3,7 @@ import type { CheckResult } from '../checker/sql.ts';
 import type { PlainError } from '../checker/explain.ts';
 import { MAX_ROWS, type SqlResult } from '../engines/sql.ts';
 import type { PyResult, PyTable } from '../engines/python.ts';
+import { Paper } from '../world/Paper.tsx';
 import { ResultTable } from './ResultTable.tsx';
 
 export type RunOutput =
@@ -22,7 +23,8 @@ export function saveFile(f: { name: string; b64: string }) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-export function OutputView({ out }: { out: RunOutput }) {
+/** "paper" prints small SQL results as slips. */
+export function OutputView({ out, paper }: { out: RunOutput; paper?: { clip?: string; passed?: boolean } }) {
   if (out.kind === 'choose') return null;
   if (out.kind === 'note') return <div className="panel warn" role="status">{out.message}</div>;
   if (out.kind === 'stopped') return <div className="panel warn" role="status"><strong>{out.message}</strong><p>Your code is still in the editor. It was probably doing far more work than needed: look for a loop that never ends or a join without a matching condition.</p></div>;
@@ -43,7 +45,7 @@ export function OutputView({ out }: { out: RunOutput }) {
   const n = out.result.rows.length;
   return <div className="result">
     <p className="quiet meta" data-testid="row-count">{out.result.cut ? `More than ${MAX_ROWS.toLocaleString('en-US')} rows. Add LIMIT or a filter.` : `${n.toLocaleString('en-US')} ${n === 1 ? 'row' : 'rows'}`}{n > 100 ? ' (showing the first 100)' : ''}</p>
-    <ResultTable table={out.result} />
+    {paper ? <Paper table={out.result} {...paper} /> : <ResultTable table={out.result} />}
   </div>;
 }
 

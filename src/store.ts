@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { DEFAULT_SKIP, DEFAULT_START, localToday, UNITS, type UnitId } from './schedule/schedule.ts';
 
 export interface ExerciseState { draft?: string; attempts: number; lastTried?: string; hints: number; solved: boolean; revealed: boolean }
-export interface SessionState { step: number; item: number; startedAt: string; completedAt?: string; secondsLeft: number; warmup?: string[]; explain?: string }
+export interface SessionState { step: number; item: number; startedAt: string; completedAt?: string; secondsLeft: number; warmup?: string[]; explain?: string; /** The case has been read. */ briefed?: boolean; /** Which board of the lesson is open. */ board?: number }
 /** One timed test. Results appear when it is handed in. */
 export interface TestState { answers: Record<string, string>; item: number; secondsLeft: number; started: boolean; results?: Record<string, boolean>; score?: number }
 export interface Note { id: string; session: number | null; title: string; text: string; updatedAt: string }

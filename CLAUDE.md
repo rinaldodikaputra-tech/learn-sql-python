@@ -82,6 +82,14 @@ These rules replace all earlier ones. The redesign lives on the branch `redesign
 
 **Do not break** lessons, answer checking, schedule, saved progress, export or import. Keep the design in shared tokens and reusable components, so that every session gets it automatically.
 
+**The chosen world: Floor 23, with paper slips.** Session 1 is the reference. The parts live in `src/world/`:
+- `world.css` holds all tokens and scenes. `.screen` (monitor), `.paper`, `.tray`, `.letter` and `.learn` (whiteboard) each set the colours for everything placed on them, so components only use `var(--ink)`, `var(--surface)` and so on.
+- `City`, `People` (portraits, one-line characters, standard replies), `CaseWall`, `Paper` (slips), `time.ts` (light by the hour), `move.ts` (`moveTo()` for every change of scene; any click or key skips it).
+- A result with up to 30 rows and 4 columns prints as slips, with a button to show it as a table. Anything larger is a printed table.
+- `ExerciseView` has the question, code and hints on the left screen, and results and answers on the right desk.
+- Optional lesson keys: `case` (case name; digits in it light up the tower), `story.thanks` (reply when the case is closed), and on an exercise `says: { from, text }` (a colleague reacts to a right answer) and `clip: 'column'` (slips with the same value are clipped together after a right answer). Without them, standard texts are used.
+- Saved progress keeps `step` 0-3. `briefed` and `board` are optional extras.
+
 **How to judge it.** Use the frontend-design skill. Do not install browser tools or MCP servers. To see the app, ask the learner for screenshots and name the exact screens. Never say that something looks good without having seen it. No new lessons during the redesign.
 
 **Order of the redesign.** (1) Review and honest critique. (2) Three clickable mockups with real session 1 content, then stop for a choice. (3) Session 1 in full, self-review, then stop until it is approved. (4) Roll out everywhere, run all tests, commit, and give a short checklist to check by eye.

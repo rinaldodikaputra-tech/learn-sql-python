@@ -21,9 +21,11 @@ export interface Challenge extends Extras {
   /** Common wrong answers. Automated tests confirm that each one fails. */
   wrong: { code: string; note: string }[];
 }
-export interface Exercise extends Challenge { id: string; skill: string; level: 'guided' | 'supported' | 'independent' | 'fix'; title: string; hints: [string, string, string]; similar: Challenge }
+export interface Exercise extends Challenge { id: string; skill: string; level: 'guided' | 'supported' | 'independent' | 'fix'; title: string; hints: [string, string, string]; similar: Challenge; says?: Says; clip?: string }
+/** A colleague reacts to a right answer. */
+export interface Says { from: string; text: string }
 /** A question that can be shown on its own. Hints and the similar question are optional here. */
-export type PracticeItem = Challenge & { id: string; skill: string; title: string; level?: Exercise['level']; hints?: [string, string, string]; similar?: Challenge };
+export type PracticeItem = Challenge & { id: string; skill: string; title: string; level?: Exercise['level']; hints?: [string, string, string]; similar?: Challenge; says?: Says; /** After a right answer, slips with the same value in this column are clipped together. */ clip?: string };
 /** A test question. "session" is where the topic was taught. */
 export type TestItem = Challenge & { id: string; skill: string; title: string; session: number };
 export type Recall = { id: string; skill: string; q: string; options: string[]; answer: number; why: string };
@@ -49,7 +51,9 @@ interface Common extends Extras {
   /** The language of every question that does not name one. */
   lang?: Lang;
   id: number; title: string; goal: string;
-  story: { from: string; role: string; text: string };
+  /** The name of the case, and what the colleague writes back when it is closed. Both are optional. */
+  case?: string;
+  story: { from: string; role: string; text: string; thanks?: string };
   recall: Recall[];
   /** Numbers quoted in the lesson text. Automated tests run each query to prove the number. */
   facts?: { sql?: string; py?: string; is: number | string | boolean }[];

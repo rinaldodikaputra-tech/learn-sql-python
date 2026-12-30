@@ -21,7 +21,7 @@ const colours = HighlightStyle.define([
   { tag: [t.function(t.variableName), t.definition(t.variableName), t.standard(t.name)], color: 'var(--syn-fn)' },
 ]);
 const look = EditorView.theme({
-  '&': { fontSize: '15px', backgroundColor: 'var(--editor)', color: 'var(--ink)' },
+  '&': { fontSize: 'var(--code-size, 15px)', backgroundColor: 'var(--editor)', color: 'var(--ink)' },
   '.cm-content': { fontFamily: 'var(--mono)', padding: '12px 0', caretColor: 'var(--ink)' },
   '.cm-line': { padding: '0 14px 0 6px' },
   '.cm-gutters': { backgroundColor: 'transparent', color: 'var(--ink-3)', border: 'none', fontFamily: 'var(--mono)' },
@@ -29,7 +29,7 @@ const look = EditorView.theme({
   '.cm-cursor': { borderLeftColor: 'var(--ink)' },
   '&.cm-focused': { outline: 'none' },
   '.cm-selectionBackground, &.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground': { backgroundColor: 'var(--select)' },
-  '.cm-scroller': { lineHeight: '1.65', minHeight: '132px', maxHeight: '46vh' },
+  '.cm-scroller': { lineHeight: '1.65', minHeight: 'var(--code-min, 132px)', maxHeight: '46vh' },
 });
 
 interface Props { value: string; lang: Lang; label: string; onChange: (v: string) => void; onRun?: () => void }

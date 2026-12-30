@@ -11,7 +11,7 @@ const load = async (d, hash, more = {}) => {
   const p = { app: 'kancil-coach', version: 1, settings: { start: '2026-12-29', skip: [], theme: 'system' }, done: d, sessions: {}, exercises: {}, recall: {}, notes: [], playground: { sql: 'SELECT 1', python: 'x = 1' }, backedUpAt: 100, targets: {}, tests: {}, ...more };
   await page.evaluate((v) => { window.addEventListener('pagehide', () => localStorage.setItem('kancil-coach', JSON.stringify(v))); }, p);
   await page.goto('about:blank'); await page.goto(url + hash);
-  await page.waitForFunction(() => window.__tests && document.querySelector('header.bar'));
+  await page.waitForFunction(() => window.__tests && document.querySelector('#root main'));
 };
 const type = async (label, t) => { await page.getByLabel(label).first().click(); await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.insertText(t); };
 const c2 = { c1: '2027-01-14', c2: '2027-01-29' };
@@ -28,7 +28,7 @@ const missing = await page.evaluate(() => {
 ok(!missing.length, 'every warm-up from session 21 has a short SQL question', missing.join(', '));
 
 // Step visual
-const at = (n) => ({ [n]: { step: 1, item: 0, startedAt: '2027-02-01T00:00:00Z', secondsLeft: 3000, warmup: [] } });
+const at = (n) => ({ [n]: { step: 1, item: 0, briefed: true, board: 1, startedAt: '2027-02-01T00:00:00Z', secondsLeft: 3000, warmup: [] } });
 await load(done(21, c2), '#/session/22', { sessions: at(22) });
 const v = page.getByTestId('visual').first(); await v.locator('.stepper').waitFor();
 const frame = () => v.getAttribute('data-frame').then(Number);

@@ -1,8 +1,10 @@
 import { StrictMode, useEffect, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
+import './world/world.css';
 import { sqlStatus, startSql } from './engines/sql.ts';
-import { loadLessons } from './lessons.ts';
+import { lessons, loadLessons } from './lessons.ts';
+import { moveTo } from './world/move.ts';
 import { CatchupScreen } from './screens/Catchup.tsx';
 import { CurriculumScreen } from './screens/Curriculum.tsx';
 import { NotesScreen } from './screens/Notes.tsx';
@@ -19,16 +21,19 @@ function App() {
   const [path, setPath] = useState(route);
   const { settings } = useProgress();
   const sql = useSyncExternalStore(sqlStatus.subscribe, sqlStatus.get);
-  useEffect(() => { const f = () => { setPath(route()); scrollTo(0, 0); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+  useEffect(() => { const f = () => { const to = route(); moveTo(() => { setPath(to); scrollTo(0, 0); }, to === 'today' ? 'out' : 'in'); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
   useEffect(() => { if (settings.theme === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = settings.theme; }, [settings.theme]);
   const [screen, arg] = path.split('/');
+  // The desk and the cases are places of their own. The other screens still have the plain bar on top.
+  const lesson = screen === 'session' ? lessons.get(Number(arg)) : undefined;
+  const inWorld = !NAV.slice(1).some(([id]) => id === screen) && screen !== 'catchup' && (screen !== 'session' || (lesson && lesson.kind !== 'test'));
   return <>
-    <header className="bar">
+    {!inWorld && <header className="bar">
       <a className="brand" href="#/today">Kancil <span>SQL and Python</span></a>
       <nav aria-label="Main">{NAV.map(([id, name]) => <a key={id} href={`#/${id}`} aria-current={screen === id ? 'page' : undefined}>{name}</a>)}</nav>
       <label className="theme"><span className="sr">Colours</span><select value={settings.theme} onChange={(e) => update((s) => ({ settings: { ...s.settings, theme: e.target.value as typeof settings.theme } }))}>
         <option value="system">Match laptop</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-    </header>
+    </header>}
     {saveFailed && <div className="panel bad strip">This browser is not letting the app save. Export a backup from the Progress screen before you close it.</div>}
     {sql === 'failed' && <div className="panel bad strip">The SQL engine could not start. Check that the whole folder was unzipped, then refresh. The app needs a recent Chrome or Edge.</div>}
     {screen === 'session' ? <SessionScreen id={Number(arg)} /> : screen === 'catchup' ? <CatchupScreen key={arg} n={Number(arg)} /> : screen === 'curriculum' ? <CurriculumScreen /> : screen === 'playground' ? <PlaygroundScreen />
@@ -45,7 +50,7 @@ loadLessons().then(() => {
 
 // Lets the automated tests run every lesson answer through the same code the screens use.
 import { checkAnswer, runCode } from './run.ts';
-import { lessons, lessonErrors, curriculum, exercisesOf, pickWarmup } from './lessons.ts';
+import { lessonErrors, curriculum, exercisesOf, pickWarmup } from './lessons.ts';
 import { getState } from './store.ts';
 import { visualQueries } from './visuals/Visual.tsx';
 import { runPython } from './engines/python.ts';

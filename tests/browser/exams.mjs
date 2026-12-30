@@ -8,7 +8,7 @@ const load = async (progress, hash) => {
   await page.goto('about:blank'); await page.goto(url);
   await page.evaluate((p) => { window.addEventListener('pagehide', () => localStorage.setItem('kancil-coach', JSON.stringify(p))); localStorage.setItem('kancil-coach', JSON.stringify(p)); }, progress);
   await page.goto('about:blank'); await page.goto(url + hash);
-  await page.waitForFunction(() => window.__tests && document.querySelector('header.bar'));
+  await page.waitForFunction(() => window.__tests && document.querySelector('#root main'));
 };
 const questions = (id) => page.evaluate((n) => window.__tests.lessons.get(n).test.map(({ id, lang, solution, starter }) => ({ id, lang, solution, starter })), id);
 const done = (n, extra = {}) => ({ ...Object.fromEntries(Array.from({ length: n }, (_, i) => [`s${i + 1}`, '2027-01-05'])), ...extra });
@@ -21,7 +21,7 @@ const answer = async (q) => {
 
 // A failed test
 await load(old(done(4)), '#/today');
-await page.getByRole('link', { name: 'Start session 5' }).click();
+await page.getByRole('link', { name: 'Open case 5' }).click();
 ok(true, 'progress saved by the first version still opens, and session 5 is next');
 await page.getByRole('button', { name: 'Go to the test' }).click();
 ok((await text()).includes('35 minutes'), 'the rules are shown before the test starts');
@@ -48,8 +48,11 @@ const owed = (await saved()).targets;
 ok(Object.values(owed).length > 0 && Object.values(owed).every((n) => n === 2), 'extra practice is planned for the missed skills', JSON.stringify(owed));
 await page.getByRole('button', { name: 'Finish session 5' }).click();
 await page.getByRole('link', { name: 'Back to Today' }).click();
-await page.getByRole('link', { name: 'Start session 6' }).click();
-await page.getByText('One short query').waitFor();
+await page.getByRole('link', { name: 'Open case 6' }).click();
+for (;;) { // one recall question at a time, then the extra query
+  await page.locator('.recall.one, .extra').waitFor(); if (await page.locator('.extra').count()) break;
+  await page.locator('.recall.one .options button').first().click(); await page.getByRole('button', { name: 'Next question' }).click();
+}
 ok(true, 'the next warm-up has an extra query on a missed skill');
 const code = (await saved()).sessions['6'].warmup.find((x) => x.startsWith('code:')).slice(5);
 const extra = await page.evaluate((id) => {
@@ -78,7 +81,8 @@ const all = await page.evaluate(() => [...window.__tests.lessons.values()].filte
 await load(old(done(10), { exercises: Object.fromEntries(all.map((id) => [id, { attempts: 1, hints: 0, solved: true, revealed: false }])) }), '#/catchup/1');
 ok((await text()).includes('You are on track') && (await text()).includes('Optional practice'), 'on track, optional practice or a day off is offered');
 await page.getByRole('button', { name: 'Take the day off' }).click(); await page.goto(url + '#/today');
-ok(await page.getByRole('link', { name: 'Start session 11' }).isVisible(), 'after the day off, session 11 is next');
+await page.locator('.desk').waitFor();
+ok(await page.getByRole('link', { name: 'Open case 11' }).isVisible(), 'after the day off, session 11 is next');
 
 // Time runs out
 await load(old(done(14, { c1: '2027-01-14' }), { sessions: { 15: { step: 1, item: 0, startedAt: '2027-01-21T00:00:00Z', secondsLeft: 2700, warmup: [] } }, tests: { 15: { answers: {}, item: 0, secondsLeft: 2, started: true } }, targets: {} }), '#/session/15');
