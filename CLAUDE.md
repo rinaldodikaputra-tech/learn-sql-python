@@ -58,7 +58,7 @@ Working level is enough. Go deep on common tasks and skip rare topics.
 - Scraping: bundled sample pages first. Teach site terms, robots.txt, rate limits and personal data rules before any real site.
 
 ## Design
-These rules replace all earlier ones. The redesign lives on the branch `redesign`; `main` keeps the old look.
+These rules replace all earlier ones. The redesign is the main version. The old look is still in the history, at commit `3bd095e`.
 
 **The feeling.** The learner is a new analyst who solves real cases at a fictional investing app in Jakarta. The app should feel like a calm office on floor 23 at a serious company: professional and clean first, immersive second.
 
