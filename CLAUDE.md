@@ -58,7 +58,33 @@ Working level is enough. Go deep on common tasks and skip rare topics.
 - Scraping: bundled sample pages first. Teach site terms, robots.txt, rate limits and personal data rules before any real site.
 
 ## Design
-Calm, readable for an hour, light and dark. No 3D, avatars, sound, points, badges or leaderboards. Every animation can be paused, replayed and skipped. Every feature must help learning.
+These rules replace all earlier ones. The redesign lives on the branch `redesign`; `main` keeps the old look.
+
+**The feeling.** The learner is a new analyst who solves real cases at a fictional investing app in Jakarta. Opening the app feels like walking into that world. Finishing a session feels like cracking a case.
+
+**Immersive means:**
+1. A place, not a dashboard. Today is the learner's desk. Light and city view follow the time of day, and the desk changes as cases are completed.
+2. A session is a journey of full-screen scenes: Arrive, Briefing, Learn, Investigate, Deliver. Each has its own mood and layout, with smooth transitions.
+3. 4-5 recurring colleagues with an illustrated portrait, a personality and a way of writing. They send the case, react to findings and remember earlier cases.
+4. Data feels physical. WHERE drops rows, GROUP BY stacks them, JOIN snaps them together, a bad join visibly multiplies them.
+5. Running a query, getting it wrong, finding the bug and closing the case each have their own satisfying response.
+6. Progress is a case wall that fills up and connects towards the capstone, not a percentage bar.
+
+**Visual direction.** A strong point of view: distinctive type, a deliberate palette, real depth and lighting, custom SVG or CSS illustration. Avoid grids of identical rounded cards, default sidebars, purple gradients, emoji as icons, stock-style illustration and default component-library looks. Test: with the logo hidden, any screenshot is still recognisable as this app.
+
+**Protect the learning.**
+- While the learner writes code, the editor and results are the main thing. The world goes quiet around them.
+- Never wait for an animation. Everything can be skipped, and typing always responds instantly. Teaching visuals can also be paused and replayed.
+- Lesson text and code are easy to read for a full hour.
+- Sound is optional and off by default. Respect the reduced-motion setting.
+- No points, badges, streaks or leaderboards.
+- Smooth on a normal laptop. A motion library is fine, a heavy 3D engine is not.
+
+**Do not break** lessons, answer checking, schedule, saved progress, export or import. Keep the design in shared tokens and reusable components, so that every session gets it automatically.
+
+**How to judge it.** Use the frontend-design skill. Do not install browser tools or MCP servers. To see the app, ask the learner for screenshots and name the exact screens. Never say that something looks good without having seen it. No new lessons during the redesign.
+
+**Order of the redesign.** (1) Review and honest critique. (2) Three clickable mockups with real session 1 content, then stop for a choice. (3) Session 1 in full, self-review, then stop until it is approved. (4) Roll out everywhere, run all tests, commit, and give a short checklist to check by eye.
 
 ## Technical rules
 - The app must open by double-clicking `app/index.html`, offline, with no server. So: no module scripts, no `fetch` of local files, and engine files are packed as scripts.
